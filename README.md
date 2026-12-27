@@ -16,6 +16,7 @@ Zie noten, akkoorden en toonladders op de hals van je gitaar of bas. Eén HTML-b
 - Stemapparaat met VU-meter (rood/groen), gitaar en bas, met Drop D, halve toon lager, open G en meer
 - Powerchords: tik een grondtoon, zie de greep (ook Drop D) en hoor hem
 - Blueslicks: zes voorbeeldlicks die je ziet en hoort op de hals, met tab, tempo en elke toonsoort
+- Tab opnemen: speel losse noten of powerchords en krijg de tab, terugluisteren en kopiëren
 - Klassieke metronoom (Wittner Taktell Junior, eigen foto) met slinger, verschuifbaar gewicht, tik tempo en maatsoort
 - Akkoordenschema’s (o.a. I–V–vi–IV, 12-bar blues) die op tempo meelopen
 - Instelbare microfoongevoeligheid

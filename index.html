@@ -14,9 +14,12 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
 .row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px;align-items:center}
 #bar{display:flex;align-items:center;gap:12px;margin-bottom:4px}
 #big{font-size:20px;font-weight:700}
-#panel{position:fixed;inset:0;background:var(--bg);overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 0;z-index:2}
+#panel{position:fixed;inset:0;background:linear-gradient(rgba(8,10,14,.15),rgba(8,10,14,.45)),#08090c url(bg.jpg) center/cover no-repeat;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 0;z-index:2}
 #panel[hidden]{display:none}
 #panel>*{margin-bottom:8px}
+#panel button:not(.on):not(#show),#panel select{background:rgba(22,25,31,.58);border-color:rgba(255,255,255,.18)}
+#panel h3,#sub,#stat{text-shadow:0 1px 3px #000}
+#panel h3,#panel #sub,#panel #stat{color:#c9ced6}
 #sub{color:var(--dim);font-size:13px}
 #stat{color:var(--dim);font-size:11px}
 #show{position:sticky;bottom:0;width:100%;min-height:52px;background:var(--acc);color:#111;border-color:var(--acc);font-weight:700;margin:0}
@@ -48,7 +51,7 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
   <div class="row"><select id="sens"><option value="0.0025">Gevoeligheid: normaal</option><option value="0.0008" selected>Gevoeligheid: hoog</option><option value="0.0003">Gevoeligheid: zeer hoog</option></select></div>
   <div id="sub"></div>
   <div class="row" id="opts"></div>
-  <div id="stat">versie 10</div>
+  <div id="stat">versie 12</div>
   <button id="show">Toon hals ▶</button>
 </div>
 <script>
@@ -307,7 +310,7 @@ function tick(){
   an.getFloatTimeDomainData(wave);buf.set(wave.subarray(wave.length-4096));
   const rms=Math.sqrt(buf.reduce((a,v)=>a+v*v,0)/buf.length);
   $('level').firstChild.style.width=Math.min(100,Math.sqrt(rms)*250)+'%';
-  $('stat').textContent=tx('version')+' 10 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
+  $('stat').textContent=tx('version')+' 12 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
   if(ctx.state!=='running')ctx.resume();
   if(mode==='chord'){
     if(rms>prevRms*1.8&&rms>gate()*1.6){acc.fill(0);frames=0}
@@ -431,7 +434,7 @@ function setLang(l){
   document.querySelectorAll('#modes button').forEach(b=>b.textContent=tx(b.dataset.m));
   [...$('inst').options||[]].forEach(o=>o.text=tx(o.value));
   [...$('sens').options||[]].forEach((o,i)=>o.text=tx(['sn','sh','sv'][i]));
-  $('mic').textContent=tx(stream?'micOff':'micOn');$('show').textContent=tx('show');$('stat').textContent=tx('version')+' 10';
+  $('mic').textContent=tx(stream?'micOff':'micOn');$('show').textContent=tx('show');$('stat').textContent=tx('version')+' 12';
   setMode(mode);
 }
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);save()});

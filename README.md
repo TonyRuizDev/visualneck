@@ -11,7 +11,7 @@ Zie noten, akkoorden en toonladders op de hals van je gitaar of bas. Eén HTML-b
 - Toonladders en akkoorden in elke toonsoort, pentatonische posities, CAGED-vormen, doelnoten
 - Greep-analyzer: tik een greep aan en zie de naam
 - Startscherm met Hals, Herkennen, Stemmen, Oefenen, Metronoom en Schema’s; schakelen tussen noten en intervallen
-- Oefenspel: vind of speel de gevraagde noot binnen 60 seconden
+- Oefenspellen: noten zoeken of spelen, Echo (speel het loopje na) en Powerchord-sprint
 - Realistische verticale hals, 21 frets
 - Stemapparaat met VU-meter (rood/groen), gitaar en bas, met Drop D, halve toon lager, open G en meer
 - Powerchords: tik een grondtoon, zie de greep (ook Drop D) en hoor hem

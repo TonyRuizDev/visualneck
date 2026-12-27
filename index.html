@@ -94,13 +94,13 @@ header button{background:transparent;border:2px solid transparent;font-size:22px
     <button class="tile" data-go="metro"><span class="ic"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M14 4h12l8 32H6z" fill="#8a4b22" stroke="#c98a4b" stroke-width="1.5"/><path d="M16 8h8l4 19H12z" fill="#f3e6c8"/><path d="M20 31L28 7" stroke="#b9bec6" stroke-width="2.2" stroke-linecap="round"/><rect x="22.5" y="13" width="6" height="5" rx="1" fill="#d9a441" transform="rotate(18 25.5 15.5)"/><rect x="5" y="34" width="30" height="4" rx="1.5" fill="#5c2f14"/></svg></span><span class="tt"><b id="t5"></b><small id="d5"></small></span></button>
     <button class="tile" data-go="prog"><span class="ic">🎼</span><span class="tt"><b id="t6"></b><small id="d6"></small></span></button>
   </div>
-  <div id="ver">versie 22</div>
+  <div id="ver">versie 23</div>
 </div>
 <div id="settings" hidden>
   <header><h1 id="sett"></h1><button id="close">✕</button></header>
   <select id="inst"><option value="g">Gitaar</option><option value="b">Bas</option></select>
   <select id="sens"><option value="0.0025">normaal</option><option value="0.0008" selected>hoog</option><option value="0.0003">zeer hoog</option></select>
-  <div id="stat">versie 22</div>
+  <div id="stat">versie 23</div>
 </div>
 <script>
 const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -110,11 +110,11 @@ const TUN={g:[40,45,50,55,59,64],b:[28,33,38,43]};
 const $=id=>document.getElementById(id);
 let lang='nl';
 const TX={
-nl:{pick:'Scales en akkoorden',chord:'Akkoord herkennen',scale:'Scale herkennen',an:'Greep analyseren',t1:'Hals',d1:'Toonladders en akkoorden',t2:'Herkennen',d2:'Speel, en zie wat het is',t3:'Stemmen',d3:'Tuner voor gitaar en bas',sett:'Instellingen',t7:'Powerchords',d7:'Tik een grondtoon en zie de greep',two:'2 tonen',three:'3 tonen',onstr:'Grondtoon op',dropd1:'Drop D (1 vinger)',listen:'🔊 Hoor',t5:'Metronoom',d5:'Klassiek, met tik en slinger',t6:'Schema’s',d6:'Akkoorden op tempo',std_:'Normaal',dropd:'Drop D',eb:'Halve toon lager',dstd:'D-stemming',dropc:'Drop C',openg:'Open G',opend:'Open D',dadgad:'DADGAD',beat:'Maat',tap_:'Tik tempo',go_:'▶ Start',halt:'■ Stop',next:'daarna',bars:'tellen',snd:'Tik aan',mute:'Tik uit',t4:'Oefenen',d4:'Spel: vind de noten op tijd',gp:'Spelen',gt:'Tikken',easy:'hele noten',all:'alle noten',start:'▶ Start',stopg:'■ Stop',askp:'Speel',askt:'Tik',str:'-snaar',lo:' (laag)',hi:' (hoog)',score:'Goed',wrong:'fout',best:'record',ghint:'Druk op Start. Je hebt 60 seconden.',over:'Tijd! ',cs:'Akkoord',ss:'Scale',as:'Greep',iv0:'Noten',iv1:'Intervallen',tune:'Stemmen',home:'☰ Hoofdmenu',low:'te laag ▲ draai strakker',high:'te hoog ▼ draai losser',ok:'✓ gestemd',pluck:'Sla één snaar aan',g:'Gitaar',b:'Bas',micOn:'🎙 Microfoon aan',micOff:'■ Microfoon uit',sn:'Gevoeligheid: normaal',sh:'Gevoeligheid: hoog',sv:'Gevoeligheid: zeer hoog',show:'Toon hals ▶',
+nl:{pick:'Scales en akkoorden',chord:'Akkoord herkennen',scale:'Scale herkennen',an:'Greep analyseren',t1:'Hals',d1:'Toonladders en akkoorden',t2:'Herkennen',d2:'Speel, en zie wat het is',t3:'Stemmen',d3:'Tuner voor gitaar en bas',sett:'Instellingen',gpw:'Powerchord',listenq:'Luister…',yours:'Jouw beurt',again:'Niet goed, luister nog eens',good_:'Goed!',streak:'Reeks',combo:'Combo',strumq:'Sla aan',late:'Te laat',gover:'Game over · ',t7:'Powerchords',d7:'Tik een grondtoon en zie de greep',two:'2 tonen',three:'3 tonen',onstr:'Grondtoon op',dropd1:'Drop D (1 vinger)',listen:'🔊 Hoor',t5:'Metronoom',d5:'Klassiek, met tik en slinger',t6:'Schema’s',d6:'Akkoorden op tempo',std_:'Normaal',dropd:'Drop D',eb:'Halve toon lager',dstd:'D-stemming',dropc:'Drop C',openg:'Open G',opend:'Open D',dadgad:'DADGAD',beat:'Maat',tap_:'Tik tempo',go_:'▶ Start',halt:'■ Stop',next:'daarna',bars:'tellen',snd:'Tik aan',mute:'Tik uit',t4:'Oefenen',d4:'Spel: vind de noten op tijd',gp:'Spelen',gt:'Tikken',easy:'hele noten',all:'alle noten',start:'▶ Start',stopg:'■ Stop',askp:'Speel',askt:'Tik',str:'-snaar',lo:' (laag)',hi:' (hoog)',score:'Goed',wrong:'fout',best:'record',ghint:'Druk op Start. Je hebt 60 seconden.',over:'Tijd! ',cs:'Akkoord',ss:'Scale',as:'Greep',iv0:'Noten',iv1:'Intervallen',tune:'Stemmen',home:'☰ Hoofdmenu',low:'te laag ▲ draai strakker',high:'te hoog ▼ draai losser',ok:'✓ gestemd',pluck:'Sla één snaar aan',g:'Gitaar',b:'Bas',micOn:'🎙 Microfoon aan',micOff:'■ Microfoon uit',sn:'Gevoeligheid: normaal',sh:'Gevoeligheid: hoog',sv:'Gevoeligheid: zeer hoog',show:'Toon hals ▶',
  notes:'Noten: ',shapeHint:'. Fel = greep, vaag = andere posities.',noMic:'Microfoon niet beschikbaar. Net toegestaan? Tik nog eens op de microfoon. Open de link in Safari (niet in de Claude-app) en sta de microfoon toe. De modus Scales en akkoorden werkt ook zonder.',
  heard:'Gehoord: ',clear:'↺ Wis',also:'. Ook: ',tap:'Tik op de hals, één noot per snaar.',root:'Grondtoon',scales:'Scales',chords:'Akkoorden',std:'standaardgreep',shape:'-vorm',whole:'hele hals',position:'positie ',targetOff:'doel: uit',target:'doel: ',
  strum:'Sla een akkoord aan en laat het even klinken.',play:'Speel de noten één voor één. Begin bij de grondtoon.',single:'Losse noot. Alle plekken op de hals.',version:'versie',signal:'signaal',silent:' (geen geluid)'},
-en:{pick:'Scales and chords',chord:'Detect chord',scale:'Detect scale',an:'Name a shape',t1:'Neck',d1:'Scales and chords',t2:'Detect',d2:'Play, and see what it is',t3:'Tuner',d3:'For guitar and bass',sett:'Settings',t7:'Power chords',d7:'Tap a root and see the shape',two:'2 notes',three:'3 notes',onstr:'Root on',dropd1:'Drop D (1 finger)',listen:'🔊 Play',t5:'Metronome',d5:'Classic, with tick and pendulum',t6:'Progressions',d6:'Chords in time',std_:'Standard',dropd:'Drop D',eb:'Half step down',dstd:'D standard',dropc:'Drop C',openg:'Open G',opend:'Open D',dadgad:'DADGAD',beat:'Beats',tap_:'Tap tempo',go_:'▶ Start',halt:'■ Stop',next:'next',bars:'beats',snd:'Click on',mute:'Click off',t4:'Practice',d4:'Game: find the notes in time',gp:'Play',gt:'Tap',easy:'natural notes',all:'all notes',start:'▶ Start',stopg:'■ Stop',askp:'Play',askt:'Tap',str:' string',lo:' (low)',hi:' (high)',score:'Right',wrong:'wrong',best:'best',ghint:'Press Start. You have 60 seconds.',over:'Time! ',cs:'Chord',ss:'Scale',as:'Shape',iv0:'Notes',iv1:'Intervals',tune:'Tuner',home:'☰ Main menu',low:'too low ▲ tighten',high:'too high ▼ loosen',ok:'✓ in tune',pluck:'Pluck one string',g:'Guitar',b:'Bass',micOn:'🎙 Microphone on',micOff:'■ Microphone off',sn:'Sensitivity: normal',sh:'Sensitivity: high',sv:'Sensitivity: very high',show:'Show neck ▶',
+en:{pick:'Scales and chords',chord:'Detect chord',scale:'Detect scale',an:'Name a shape',t1:'Neck',d1:'Scales and chords',t2:'Detect',d2:'Play, and see what it is',t3:'Tuner',d3:'For guitar and bass',sett:'Settings',gpw:'Power chord',listenq:'Listen…',yours:'Your turn',again:'Not quite, listen again',good_:'Good!',streak:'Sequence',combo:'Combo',strumq:'Strum',late:'Too late',gover:'Game over · ',t7:'Power chords',d7:'Tap a root and see the shape',two:'2 notes',three:'3 notes',onstr:'Root on',dropd1:'Drop D (1 finger)',listen:'🔊 Play',t5:'Metronome',d5:'Classic, with tick and pendulum',t6:'Progressions',d6:'Chords in time',std_:'Standard',dropd:'Drop D',eb:'Half step down',dstd:'D standard',dropc:'Drop C',openg:'Open G',opend:'Open D',dadgad:'DADGAD',beat:'Beats',tap_:'Tap tempo',go_:'▶ Start',halt:'■ Stop',next:'next',bars:'beats',snd:'Click on',mute:'Click off',t4:'Practice',d4:'Game: find the notes in time',gp:'Play',gt:'Tap',easy:'natural notes',all:'all notes',start:'▶ Start',stopg:'■ Stop',askp:'Play',askt:'Tap',str:' string',lo:' (low)',hi:' (high)',score:'Right',wrong:'wrong',best:'best',ghint:'Press Start. You have 60 seconds.',over:'Time! ',cs:'Chord',ss:'Scale',as:'Shape',iv0:'Notes',iv1:'Intervals',tune:'Tuner',home:'☰ Main menu',low:'too low ▲ tighten',high:'too high ▼ loosen',ok:'✓ in tune',pluck:'Pluck one string',g:'Guitar',b:'Bass',micOn:'🎙 Microphone on',micOff:'■ Microphone off',sn:'Sensitivity: normal',sh:'Sensitivity: high',sv:'Sensitivity: very high',show:'Show neck ▶',
  notes:'Notes: ',shapeHint:'. Bright = shape, faded = other positions.',noMic:'Microphone unavailable. Just allowed it? Tap the microphone again. Open the link in Safari (not in the Claude app) and allow the microphone. Scales and chords also works without it.',
  heard:'Heard: ',clear:'↺ Clear',also:'. Also: ',tap:'Tap the neck, one note per string.',root:'Root note',scales:'Scales',chords:'Chords',std:'standard shape',shape:' shape',whole:'whole neck',position:'position ',targetOff:'target: off',target:'target: ',
  strum:'Strum a chord and let it ring.',play:'Play the notes one by one. Start on the root.',single:'Single note. Every place on the neck.',version:'version',signal:'signal',silent:' (no sound)'}};
@@ -374,7 +374,7 @@ function tick(){
   an.getFloatTimeDomainData(wave);buf.set(wave.subarray(wave.length-4096));
   const rms=Math.sqrt(buf.reduce((a,v)=>a+v*v,0)/buf.length);
   $('level').firstChild.style.width=Math.min(100,Math.sqrt(rms)*250)+'%';
-  $('stat').textContent=tx('version')+' 22 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
+  $('stat').textContent=tx('version')+' 23 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
   if(ctx.state!=='running')ctx.resume();
   if(mode==='chord'){
     if(rms>prevRms*1.8&&rms>gate()*1.6){acc.fill(0);frames=0}
@@ -482,6 +482,9 @@ function buildPick(){
 let G={v:'play',lvl:'easy',on:false,q:null,ok:0,bad:0,end:0,timer:null,wait:false,judged:-1,cand:-1,n:0,prev:0,best:{}};
 const gkey=()=>G.v+'-'+G.lvl+'-'+inst;
 function gameStatus(){
+  const best=G.best[gkey()]||0,hearts='♥'.repeat(Math.max(0,G.on?G.lives:3));
+  if(G.v==='echo'){$('sub').textContent=tx('streak')+' '+(G.on?G.seq.length:G.ok||0)+' · '+hearts+' · '+tx('best')+' '+best;return}
+  if(G.v==='power'){const l=G.on?Math.max(0,(G.end-Date.now())/1000).toFixed(1):G.limit||6;$('sub').textContent=tx('score')+' '+G.ok+' · '+tx('combo')+' '+(G.combo||0)+' · '+hearts+' · '+l+' s · '+tx('best')+' '+best;return}
   const left=G.on?Math.max(0,Math.ceil((G.end-Date.now())/1000)):60;
   $('sub').textContent=tx('score')+' '+G.ok+' · '+tx('wrong')+' '+G.bad+' · '+left+' s · '+tx('best')+' '+(G.best[gkey()]||0);
 }
@@ -490,20 +493,25 @@ function gameUI(){
   const btn=(t,on,fn)=>{const b=document.createElement('button');b.textContent=t;if(on)b.className='on';b.onclick=fn;o.append(b)};
   btn(tx('gp'),G.v==='play',()=>{G.v='play';go('game')});
   btn(tx('gt'),G.v==='tap',()=>{G.v='tap';if(stream)stop();go('game')});
+  btn('Echo',G.v==='echo',()=>{G.v='echo';go('game')});
+  btn(tx('gpw'),G.v==='power',()=>{G.v='power';go('game')});
   const l=document.createElement('select');l.className='lvl';l.add(new Option(tx('easy'),'easy'));l.add(new Option(tx('all'),'all'));l.value=G.lvl;l.onchange=()=>{G.lvl=l.value;setMode('game');save()};o.append(l);
   btn(G.on?tx('stopg'):tx('start'),!G.on,()=>{G.on?endGame():startGame()});
 }
 function startGame(){
-  if(G.v==='play'&&!stream)toggle();
+  if(G.v!=='tap'&&!stream)toggle();
   Object.assign(G,{on:true,ok:0,bad:0,q:null,wait:false,judged:-1,cand:-1,n:0,end:Date.now()+60000});
-  clearInterval(G.timer);G.timer=setInterval(()=>{if(Date.now()>=G.end)endGame();else gameStatus()},250);
+  clearInterval(G.timer);G.run=(G.run||0)+1;G.lives=3;G.combo=0;
+  if(G.v==='echo'){G.seq=[];G.wait=true;gameUI();echoNext();return}
+  if(G.v==='power'){G.limit=6;G.acc=new Array(12).fill(0);G.frames=99;G.timer=setInterval(powerTime,100);gameUI();askPower();return}
+  G.timer=setInterval(()=>{if(Date.now()>=G.end)endGame();else gameStatus()},250);
   gameUI();ask();
 }
 function endGame(){
   if(!G.on)return;
   G.on=false;clearInterval(G.timer);
   G.best[gkey()]=Math.max(G.best[gkey()]||0,G.ok);save();
-  view.fb=null;gameUI();gameStatus();$('big').textContent=tx('over')+G.ok+' '+tx('score').toLowerCase();draw();
+  view.fb=null;gameUI();gameStatus();$('big').textContent=G.v==='echo'?tx('gover')+tx('streak')+' '+G.ok:G.v==='power'?tx('gover')+G.ok+' '+tx('score').toLowerCase():tx('over')+G.ok+' '+tx('score').toLowerCase();draw();
 }
 function ask(){
   const pool=G.lvl==='easy'?[0,2,4,5,7,9,11]:[...Array(12).keys()],prev=G.q?G.q.pc:-1;
@@ -519,18 +527,83 @@ function answer(good,keys){ // keys: plekken op de hals die oplichten
   gameStatus();draw();
 }
 const places=midi=>TUN[inst].flatMap((m,s)=>midi-m>=0&&midi-m<=FR?[s+':'+(midi-m)]:[]);
+const later=(ms,fn)=>{const run=G.run;setTimeout(()=>{if(G.on&&G.run===run&&mode==='game')fn()},ms)};
+/* ---------- Echo ---------- */
+function snar(midi){ // korte snaartoon, sterft snel uit zodat de microfoon hem niet als antwoord hoort
+  let c=ctx;if(!c){session('playback');c=ac=ac||new (window.AudioContext||window.webkitAudioContext)()}c.resume();
+  const sr=c.sampleRate,n=Math.round(sr/(440*2**((midi-69)/12))),buf=c.createBuffer(1,sr*.5|0,sr),d=buf.getChannelData(0);
+  for(let k=0;k<d.length;k++)d[k]=k<n?Math.random()*2-1:(d[k-n]+d[k-n+1])*.498;
+  const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;g.gain.setValueAtTime(.5,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.48);src.connect(g);g.connect(c.destination);src.start();
+}
+function echoNote(){
+  const all=[];TUN[inst].forEach((m,str)=>{for(let f=0;f<=(G.lvl==='easy'?5:12);f++){const midi=m+f;if(G.lvl==='all'||[0,2,4,5,7,9,11].includes(midi%12))all.push({midi,key:str+':'+f})}});
+  const prev=G.seq[G.seq.length-1],near=prev?all.filter(x=>x.midi!==prev.midi&&Math.abs(x.midi-prev.midi)<=7):all.filter(x=>x.midi<TUN[inst][0]+17);
+  return near[Math.floor(Math.random()*near.length)];
+}
+function echoNext(){G.seq.push(echoNote());echoPlay()}
+function echoPlay(){
+  G.wait=true;G.idx=0;view.fb=null;$('big').textContent=tx('listenq');gameStatus();draw();
+  G.seq.forEach((x,i)=>{later(500+i*650,()=>{snar(x.midi);view.fb={keys:new Set([x.key]),col:'#3b82f6'};draw()});later(500+i*650+480,()=>{view.fb=null;draw()})});
+  later(500+G.seq.length*650+250,()=>{G.wait=false;G.judged=G.cand=-1;G.prev=0;$('big').textContent=tx('yours')+' · 0/'+G.seq.length});
+}
+function echoAnswer(pc,keys){
+  const good=pc===G.seq[G.idx].midi%12;view.fb={keys:new Set(keys),col:good?'#22c55e':'#ff3b30'};draw();
+  if(!good){G.wait=true;G.lives--;gameStatus();if(!G.lives){later(700,endGame);return}$('big').textContent=tx('again');later(1100,echoPlay);return}
+  G.idx++;$('big').textContent=tx('yours')+' · '+G.idx+'/'+G.seq.length;
+  if(G.idx===G.seq.length){G.ok=G.seq.length;G.wait=true;$('big').textContent=tx('good_');later(1000,echoNext)}
+  else later(450,()=>{view.fb=null;draw()});
+}
+/* ---------- Powerchord-sprint ---------- */
+function powerKeys(pc){
+  const t=TUN[inst],fr=[0,1].map(x=>(pc-t[x]%12+12)%12),x=fr[0]<=fr[1]?0:1;
+  return [[x,fr[x]],[x+1,t[x]+fr[x]+7-t[x+1]],[x+2,t[x]+fr[x]+12-t[x+2]]].filter(k=>k[0]<t.length).map(k=>k.join(':'));
+}
+function askPower(){
+  const pool=G.lvl==='easy'?[0,2,4,5,7,9,11]:[...Array(12).keys()],prev=G.q?G.q.pc:-1;
+  let pc;do pc=pool[Math.floor(Math.random()*pool.length)];while(pc===prev);
+  G.q={pc};G.wait=false;G.frames=99;G.prev=1;G.end=Date.now()+G.limit*1000;
+  view.fb=G.lvl==='easy'?{keys:new Set(powerKeys(pc)),col:'#b7791f'}:null; // makkelijk: greep als hint
+  $('big').textContent=tx('strumq')+': '+N[pc]+'5';gameStatus();draw();
+}
+function powerTime(){
+  if(!G.on||G.v!=='power')return;
+  if(G.wait)return;
+  if(Date.now()<G.end){gameStatus();return}
+  G.wait=true;G.lives--;G.combo=0;view.fb={keys:new Set(powerKeys(G.q.pc)),col:'#ff3b30'};$('big').textContent=tx('late')+' · '+N[G.q.pc]+'5';gameStatus();draw();
+  later(1100,()=>G.lives?askPower():endGame());
+}
+function isPower(c,r){ // grondtoon + kwint, zonder terts
+  const max=Math.max(...c),v=c[r],w=c[(r+7)%12],sum=c.reduce((a,b)=>a+b,0);
+  return max>0&&v>=.45*max&&w>=.45*v&&(v+w)/sum>.6&&c[(r+3)%12]<.35*v&&c[(r+4)%12]<.35*v;
+}
+function powerJudge(good){
+  if(good){G.ok++;G.combo++;G.wait=true;G.limit=Math.max(2.5,G.limit-.25);view.fb={keys:new Set(powerKeys(G.q.pc)),col:'#22c55e'};$('big').textContent=tx('good_')+(G.combo>2?' '+tx('combo')+' '+G.combo:'');later(900,askPower)}
+  else{G.combo=0;$('big').textContent=tx('wrong')+' · '+N[G.q.pc]+'5'}
+  gameStatus();draw();
+}
+function powerHear(rms){
+  if(rms<gate()){G.prev=rms;return}
+  if(rms>G.prev*1.8){G.acc.fill(0);G.frames=0} // nieuwe aanslag
+  G.prev=rms;
+  if(G.wait||++G.frames<4||G.frames>9)return;
+  const db=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(db);
+  chroma(db,ctx.sampleRate,an.fftSize).c.forEach((x,i)=>G.acc[i]=G.acc[i]*.6+x);
+  if(isPower(G.acc,G.q.pc)){G.frames=99;powerJudge(true)}else if(G.frames===9)powerJudge(false);
+}
 function gameHear(buf,rms){
+  if(G.v==='power'){if(G.on)powerHear(rms);return}
   if(rms<gate()){G.judged=G.cand=-1;G.prev=rms;return}
   if(rms>G.prev*1.8)G.judged=-1;       // nieuwe aanslag
   G.prev=rms;
-  if(!G.on||G.wait||G.v!=='play')return;
+  if(!G.on||G.wait||G.v==='tap')return;
   const f=pitch(buf,ctx.sampleRate);if(!f)return;
   const midi=Math.round(69+12*Math.log2(f/440));
   if(midi===G.cand)G.n++;else{G.cand=midi;G.n=1}
   if(G.n!==3||midi===G.judged)return;
-  G.judged=midi;answer(midi%12===G.q.pc,places(midi));
+  G.judged=midi;if(G.v==='echo'){echoAnswer(midi%12,places(midi));return}answer(midi%12===G.q.pc,places(midi));
 }
 function gameTap(s,f){
+  if(G.v==='echo'){if(G.on&&!G.wait){snar(TUN[inst][s]+f);G.judged=TUN[inst][s]+f;echoAnswer((TUN[inst][s]+f)%12,[s+':'+f])}return}
   if(!G.on||G.wait||G.v!=='tap')return;
   answer(s===G.q.s&&(TUN[inst][s]+f)%12===G.q.pc,[s+':'+f]);
 }
@@ -668,7 +741,7 @@ function save(){try{localStorage.setItem('hals',JSON.stringify({lang,inst,pk,tun
 function go(m){
   $('panel').hidden=true;
   if((m==='metro'||m==='prog'||m==='power')&&stream)stop();
-  if((m==='chord'||m==='scale'||m==='tune'||(m==='game'&&G.v==='play'))&&!stream)toggle();
+  if((m==='chord'||m==='scale'||m==='tune'||(m==='game'&&G.v!=='tap'))&&!stream)toggle();
   setMode(m);save();
 }
 function goHome(){endGame();stopClock();if(stream)stop();$('panel').hidden=false}
@@ -685,7 +758,7 @@ function setLang(l){
   document.querySelectorAll('#iv button').forEach(b=>b.textContent=tx('iv'+b.dataset.iv));
   [...$('inst').options||[]].forEach(o=>o.text=tx(o.value));
   [...$('sens').options||[]].forEach((o,i)=>o.text=tx(['sn','sh','sv'][i]));
-  $('ver').textContent=$('stat').textContent=tx('version')+' 22';
+  $('ver').textContent=$('stat').textContent=tx('version')+' 23';
   setMode(mode);
 }
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);save()});

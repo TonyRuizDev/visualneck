@@ -13,7 +13,7 @@ button,select{font:inherit;color:var(--txt);background:var(--card);border:1px so
 button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px;align-items:center}
 #bar{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-#big{font-size:19px;font-weight:700;flex:1}
+#big{font-size:18px;font-weight:700;flex:1}
 #menubtn{font-size:22px;line-height:1;min-width:40px}
 #panel,#settings{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));overflow-y:auto}
 #panel{background:linear-gradient(rgba(8,10,14,0) 35%,rgba(8,10,14,.92) 72%),#08090c url(bg.jpg) center top/cover no-repeat}
@@ -25,7 +25,7 @@ header h1 span{color:var(--acc)}
 header button{background:transparent;border:2px solid transparent;font-size:22px;padding:2px 5px}
 #langs{display:flex}#langs button{opacity:.45}#langs button.on{opacity:1;background:transparent;border-color:var(--acc)}
 #tiles{margin-top:auto}
-.tile{display:flex;width:100%;gap:14px;align-items:center;text-align:left;background:rgba(24,27,33,.82);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.tile{display:flex;width:100%;gap:14px;align-items:center;text-align:left;background:rgba(24,27,33,.82);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:10px 16px;margin-bottom:8px}
 .tile .ic{width:40px;height:40px;font-size:30px;line-height:40px;text-align:center}
 .tile .tt{flex:1}.tile b{display:block;font-size:19px}.tile small{color:#aab0ba;font-size:13px}
 .tile i{color:var(--acc);font-size:24px;font-style:normal}
@@ -42,6 +42,8 @@ header button{background:transparent;border:2px solid transparent;font-size:22px
 #opts{flex-wrap:wrap!important}
 #tabs~#opts button{font-size:13px;flex:1 0 auto;padding:4px 8px;min-height:32px}
 #sub{color:#c9ced6;font-size:12px}
+#dock #opts select.lvl{flex:0 0 118px;width:118px}
+#opts select.lvl~button,#opts button:has(~select.lvl){flex:1;padding:6px 4px}
 #stat{color:var(--dim);font-size:11px}
 #neck{max-width:260px;margin:0 auto}
 #neck svg{display:block}
@@ -69,14 +71,15 @@ header button{background:transparent;border:2px solid transparent;font-size:22px
     <button class="tile" data-go="pick"><span class="ic">🎸</span><span class="tt"><b id="t1"></b><small id="d1"></small></span><i>›</i></button>
     <button class="tile" data-go="rec"><span class="ic">🎙️</span><span class="tt"><b id="t2"></b><small id="d2"></small></span><i>›</i></button>
     <button class="tile" data-go="tune"><span class="ic"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="1" y="6" width="38" height="29" rx="6" fill="#3b3f46"/><rect x="4" y="9" width="32" height="23" rx="3" fill="#f6ecd2"/><path d="M8 24A15 15 0 0 1 16 15.5" fill="none" stroke="#e5362b" stroke-width="3.5"/><path d="M16 15.5A15 15 0 0 1 24 15.5" fill="none" stroke="#22b455" stroke-width="3.5"/><path d="M24 15.5A15 15 0 0 1 32 24" fill="none" stroke="#e5362b" stroke-width="3.5"/><path d="M20 30L26 16" stroke="#17181b" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="30" r="3.2" fill="#17181b"/></svg></span><span class="tt"><b id="t3"></b><small id="d3"></small></span><i>›</i></button>
+    <button class="tile" data-go="game"><span class="ic">🎮</span><span class="tt"><b id="t4"></b><small id="d4"></small></span><i>›</i></button>
   </div>
-  <div id="ver">versie 13</div>
+  <div id="ver">versie 14</div>
 </div>
 <div id="settings" hidden>
   <header><h1 id="sett"></h1><button id="close">✕</button></header>
   <select id="inst"><option value="g">Gitaar</option><option value="b">Bas</option></select>
   <select id="sens"><option value="0.0025">normaal</option><option value="0.0008" selected>hoog</option><option value="0.0003">zeer hoog</option></select>
-  <div id="stat">versie 13</div>
+  <div id="stat">versie 14</div>
 </div>
 <script>
 const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -86,11 +89,11 @@ const TUN={g:[40,45,50,55,59,64],b:[28,33,38,43]};
 const $=id=>document.getElementById(id);
 let lang='nl';
 const TX={
-nl:{pick:'Scales en akkoorden',chord:'Akkoord herkennen',scale:'Scale herkennen',an:'Greep analyseren',t1:'Hals',d1:'Toonladders en akkoorden',t2:'Herkennen',d2:'Speel, en zie wat het is',t3:'Stemmen',d3:'Tuner voor gitaar en bas',sett:'Instellingen',cs:'Akkoord',ss:'Scale',as:'Greep',iv0:'Noten',iv1:'Intervallen',tune:'Stemmen',home:'☰ Hoofdmenu',low:'te laag ▲ draai strakker',high:'te hoog ▼ draai losser',ok:'✓ gestemd',pluck:'Sla één snaar aan',g:'Gitaar',b:'Bas',micOn:'🎙 Microfoon aan',micOff:'■ Microfoon uit',sn:'Gevoeligheid: normaal',sh:'Gevoeligheid: hoog',sv:'Gevoeligheid: zeer hoog',show:'Toon hals ▶',
+nl:{pick:'Scales en akkoorden',chord:'Akkoord herkennen',scale:'Scale herkennen',an:'Greep analyseren',t1:'Hals',d1:'Toonladders en akkoorden',t2:'Herkennen',d2:'Speel, en zie wat het is',t3:'Stemmen',d3:'Tuner voor gitaar en bas',sett:'Instellingen',t4:'Oefenen',d4:'Spel: vind de noten op tijd',gp:'Spelen',gt:'Tikken',easy:'hele noten',all:'alle noten',start:'▶ Start',stopg:'■ Stop',askp:'Speel',askt:'Tik',str:'-snaar',lo:' (laag)',hi:' (hoog)',score:'Goed',wrong:'fout',best:'record',ghint:'Druk op Start. Je hebt 60 seconden.',over:'Tijd! ',cs:'Akkoord',ss:'Scale',as:'Greep',iv0:'Noten',iv1:'Intervallen',tune:'Stemmen',home:'☰ Hoofdmenu',low:'te laag ▲ draai strakker',high:'te hoog ▼ draai losser',ok:'✓ gestemd',pluck:'Sla één snaar aan',g:'Gitaar',b:'Bas',micOn:'🎙 Microfoon aan',micOff:'■ Microfoon uit',sn:'Gevoeligheid: normaal',sh:'Gevoeligheid: hoog',sv:'Gevoeligheid: zeer hoog',show:'Toon hals ▶',
  notes:'Noten: ',shapeHint:'. Fel = greep, vaag = andere posities.',noMic:'Microfoon niet beschikbaar. Net toegestaan? Tik nog eens op de microfoon. Open de link in Safari (niet in de Claude-app) en sta de microfoon toe. De modus Scales en akkoorden werkt ook zonder.',
  heard:'Gehoord: ',clear:'↺ Wis',also:'. Ook: ',tap:'Tik op de hals, één noot per snaar.',root:'Grondtoon',scales:'Scales',chords:'Akkoorden',std:'standaardgreep',shape:'-vorm',whole:'hele hals',position:'positie ',targetOff:'doel: uit',target:'doel: ',
  strum:'Sla een akkoord aan en laat het even klinken.',play:'Speel de noten één voor één. Begin bij de grondtoon.',single:'Losse noot. Alle plekken op de hals.',version:'versie',signal:'signaal',silent:' (geen geluid)'},
-en:{pick:'Scales and chords',chord:'Detect chord',scale:'Detect scale',an:'Name a shape',t1:'Neck',d1:'Scales and chords',t2:'Detect',d2:'Play, and see what it is',t3:'Tuner',d3:'For guitar and bass',sett:'Settings',cs:'Chord',ss:'Scale',as:'Shape',iv0:'Notes',iv1:'Intervals',tune:'Tuner',home:'☰ Main menu',low:'too low ▲ tighten',high:'too high ▼ loosen',ok:'✓ in tune',pluck:'Pluck one string',g:'Guitar',b:'Bass',micOn:'🎙 Microphone on',micOff:'■ Microphone off',sn:'Sensitivity: normal',sh:'Sensitivity: high',sv:'Sensitivity: very high',show:'Show neck ▶',
+en:{pick:'Scales and chords',chord:'Detect chord',scale:'Detect scale',an:'Name a shape',t1:'Neck',d1:'Scales and chords',t2:'Detect',d2:'Play, and see what it is',t3:'Tuner',d3:'For guitar and bass',sett:'Settings',t4:'Practice',d4:'Game: find the notes in time',gp:'Play',gt:'Tap',easy:'natural notes',all:'all notes',start:'▶ Start',stopg:'■ Stop',askp:'Play',askt:'Tap',str:' string',lo:' (low)',hi:' (high)',score:'Right',wrong:'wrong',best:'best',ghint:'Press Start. You have 60 seconds.',over:'Time! ',cs:'Chord',ss:'Scale',as:'Shape',iv0:'Notes',iv1:'Intervals',tune:'Tuner',home:'☰ Main menu',low:'too low ▲ tighten',high:'too high ▼ loosen',ok:'✓ in tune',pluck:'Pluck one string',g:'Guitar',b:'Bass',micOn:'🎙 Microphone on',micOff:'■ Microphone off',sn:'Sensitivity: normal',sh:'Sensitivity: high',sv:'Sensitivity: very high',show:'Show neck ▶',
  notes:'Notes: ',shapeHint:'. Bright = shape, faded = other positions.',noMic:'Microphone unavailable. Just allowed it? Tap the microphone again. Open the link in Safari (not in the Claude app) and allow the microphone. Scales and chords also works without it.',
  heard:'Heard: ',clear:'↺ Clear',also:'. Also: ',tap:'Tap the neck, one note per string.',root:'Root note',scales:'Scales',chords:'Chords',std:'standard shape',shape:' shape',whole:'whole neck',position:'position ',targetOff:'target: off',target:'target: ',
  strum:'Strum a chord and let it ring.',play:'Play the notes one by one. Start on the root.',single:'Single note. Every place on the neck.',version:'version',signal:'signal',silent:' (no sound)'}};
@@ -201,6 +204,12 @@ function draw(){
   t.forEach((m,s)=>{for(let f=0;f<=F;f++){
     const pc=(m+f)%12,inSet=view.set.includes(pc),now=view.now===m+f;
     const sf=view.shape&&view.shape[s];
+    if(mode==='game'){
+      const hit=view.fb&&view.fb.keys.has(s+':'+f);
+      if(hit)o+=`<circle cx="${X(s,f)}" cy="${Y(f)}" r="${rad(f)+2}" fill="${view.fb.col}" stroke="#fff" stroke-width="2"/>`;
+      if(hit||!f)o+=`<text x="${X(s,f)}" y="${Y(f)+4}" font-size="${Math.min(11,rad(f)+2)}" font-weight="700" fill="${hit?'#fff':'#8b9099'}" text-anchor="middle">${N[pc]}</text>`;
+      continue;
+    }
     if(mode==='an'){
       const sel=tapped[s]===f;
       if(sel||now)o+=`<circle cx="${X(s,f)}" cy="${Y(f)}" r="${rad(f)}" fill="${sel?'#ffb020':'none'}" stroke="#fff" stroke-width="${now?3:0}"/>`;
@@ -254,12 +263,13 @@ function analyse(){
 }
 if(window.addEventListener)window.addEventListener('resize',()=>draw());
 $('neck').addEventListener('click',e=>{
-  if(mode!=='an')return;
+  if(mode!=='an'&&mode!=='game')return;
   const r=$('neck').firstChild.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=geo();
   let f=0;if(y>g.y0){f=1;while(f<=FR&&g.Yf(f)<y)f++}
   if(f>FR)return;
   const s=Math.round((x-g.X(0,y))/(g.X(1,y)-g.X(0,y)));
   if(s<0||s>=TUN[inst].length)return;
+  if(mode==='game'){gameTap(s,f);return}
   tapped[s]=tapped[s]===f?undefined:f;analyse();
 });
 function showChord(r,q){
@@ -338,7 +348,7 @@ function tick(){
   an.getFloatTimeDomainData(wave);buf.set(wave.subarray(wave.length-4096));
   const rms=Math.sqrt(buf.reduce((a,v)=>a+v*v,0)/buf.length);
   $('level').firstChild.style.width=Math.min(100,Math.sqrt(rms)*250)+'%';
-  $('stat').textContent=tx('version')+' 13 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
+  $('stat').textContent=tx('version')+' 14 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
   if(ctx.state!=='running')ctx.resume();
   if(mode==='chord'){
     if(rms>prevRms*1.8&&rms>gate()*1.6){acc.fill(0);frames=0}
@@ -360,6 +370,7 @@ function tick(){
     if(same!==3)return;
     const pc=midi%12;if(first<0)first=pc;count[pc]++;
     scaleUI(midi);
+  }else if(mode==='game'){gameHear(buf,rms)
   }else if(mode==='tune'){
     const f=rms>gate()&&pitch(buf,ctx.sampleRate);
     if(f)updateTuner(f);
@@ -441,24 +452,81 @@ function buildPick(){
   if(pk.p!=='')view.box=box(pk.r,n,+pk.p);
   else if(pk.t){const [root,q]=pk.t.split(':');view.target=CH[q].map(i=>(i+ +root)%12)}
 }
+/* ---------- oefenspel ---------- */
+let G={v:'play',lvl:'easy',on:false,q:null,ok:0,bad:0,end:0,timer:null,wait:false,judged:-1,cand:-1,n:0,prev:0,best:{}};
+const gkey=()=>G.v+'-'+G.lvl+'-'+inst;
+function gameStatus(){
+  const left=G.on?Math.max(0,Math.ceil((G.end-Date.now())/1000)):60;
+  $('sub').textContent=tx('score')+' '+G.ok+' · '+tx('wrong')+' '+G.bad+' · '+left+' s · '+tx('best')+' '+(G.best[gkey()]||0);
+}
+function gameUI(){
+  const o=$('opts');o.innerHTML='';
+  const btn=(t,on,fn)=>{const b=document.createElement('button');b.textContent=t;if(on)b.className='on';b.onclick=fn;o.append(b)};
+  btn(tx('gp'),G.v==='play',()=>{G.v='play';go('game')});
+  btn(tx('gt'),G.v==='tap',()=>{G.v='tap';if(stream)stop();go('game')});
+  const l=document.createElement('select');l.className='lvl';l.add(new Option(tx('easy'),'easy'));l.add(new Option(tx('all'),'all'));l.value=G.lvl;l.onchange=()=>{G.lvl=l.value;setMode('game');save()};o.append(l);
+  btn(G.on?tx('stopg'):tx('start'),!G.on,()=>{G.on?endGame():startGame()});
+}
+function startGame(){
+  if(G.v==='play'&&!stream)toggle();
+  Object.assign(G,{on:true,ok:0,bad:0,q:null,wait:false,judged:-1,cand:-1,n:0,end:Date.now()+60000});
+  clearInterval(G.timer);G.timer=setInterval(()=>{if(Date.now()>=G.end)endGame();else gameStatus()},250);
+  gameUI();ask();
+}
+function endGame(){
+  if(!G.on)return;
+  G.on=false;clearInterval(G.timer);
+  G.best[gkey()]=Math.max(G.best[gkey()]||0,G.ok);save();
+  view.fb=null;gameUI();gameStatus();$('big').textContent=tx('over')+G.ok+' '+tx('score').toLowerCase();draw();
+}
+function ask(){
+  const pool=G.lvl==='easy'?[0,2,4,5,7,9,11]:[...Array(12).keys()],prev=G.q?G.q.pc:-1;
+  let pc;do pc=pool[Math.floor(Math.random()*pool.length)];while(pc===prev);
+  G.q={pc,s:Math.floor(Math.random()*TUN[inst].length)};G.wait=false;view.fb=null;
+  $('big').textContent=G.v==='play'?tx('askp')+': '+N[pc]:tx('askt')+': '+N[pc]+' · '+N[TUN[inst][G.q.s]%12]+tx('str')+(G.q.s===0?tx('lo'):G.q.s===5?tx('hi'):'');
+  gameStatus();draw();
+}
+function answer(good,keys){ // keys: plekken op de hals die oplichten
+  view.fb={keys:new Set(keys),col:good?'#22c55e':'#ff3b30'};
+  if(good){G.ok++;G.wait=true;setTimeout(()=>{if(G.on&&mode==='game')ask()},600)}
+  else{G.bad++;const q=G.q;setTimeout(()=>{if(G.on&&G.q===q&&!G.wait){view.fb=null;draw()}},600)}
+  gameStatus();draw();
+}
+const places=midi=>TUN[inst].flatMap((m,s)=>midi-m>=0&&midi-m<=FR?[s+':'+(midi-m)]:[]);
+function gameHear(buf,rms){
+  if(rms<gate()){G.judged=G.cand=-1;G.prev=rms;return}
+  if(rms>G.prev*1.8)G.judged=-1;       // nieuwe aanslag
+  G.prev=rms;
+  if(!G.on||G.wait||G.v!=='play')return;
+  const f=pitch(buf,ctx.sampleRate);if(!f)return;
+  const midi=Math.round(69+12*Math.log2(f/440));
+  if(midi===G.cand)G.n++;else{G.cand=midi;G.n=1}
+  if(G.n!==3||midi===G.judged)return;
+  G.judged=midi;answer(midi%12===G.q.pc,places(midi));
+}
+function gameTap(s,f){
+  if(!G.on||G.wait||G.v!=='tap')return;
+  answer(s===G.q.s&&(TUN[inst][s]+f)%12===G.q.pc,[s+':'+f]);
+}
 function setMode(m){
   mode=m;count.fill(0);acc.fill(0);first=-1;last=-1;chosen=null;tapped=[];
   if(m==='chord'||m==='scale'||m==='an')rec=m;
   const isRec=m===rec&&m!=='pick'&&m!=='tune';
+  clearInterval(G.timer);G.on=false;$('line2').hidden=m==='game';
   $('dock').hidden=m==='tune';$('tabs').hidden=!isRec;$('sub').hidden=m==='pick';
   document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.m===m?'on':'');
   $('opts').innerHTML='';$('viewslot').innerHTML='';view={set:[],root:-1,now:-1,shape:null};$('big').textContent='–';
   $('sub').textContent=m==='chord'?tx('strum'):m==='scale'?tx('play'):'';
   if(m==='tune'){$('big').textContent=tx('t3');lock=-1;hist=[];draw()}
-  else if(m==='pick')pickUI();else if(m==='an')analyse();else draw();
+  else if(m==='game'){$('big').textContent=tx('t4');gameUI();gameStatus();$('big').textContent=tx('ghint');draw()}else if(m==='pick')pickUI();else if(m==='an')analyse();else draw();
 }
-function save(){try{localStorage.setItem('hals',JSON.stringify({lang,inst,pk,rec,showIv,sens:$('sens').value}))}catch(e){}}
+function save(){try{localStorage.setItem('hals',JSON.stringify({lang,inst,pk,rec,showIv,best:G.best,lvl:G.lvl,gv:G.v,sens:$('sens').value}))}catch(e){}}
 function go(m){
   $('panel').hidden=true;
-  if((m==='chord'||m==='scale'||m==='tune')&&!stream)toggle();
+  if((m==='chord'||m==='scale'||m==='tune'||(m==='game'&&G.v==='play'))&&!stream)toggle();
   setMode(m);save();
 }
-function goHome(){if(stream)stop();$('panel').hidden=false}
+function goHome(){endGame();if(stream)stop();$('panel').hidden=false}
 function setIv(x){showIv=x;document.querySelectorAll('#iv button').forEach(b=>b.className=(b.dataset.iv==='1')===x?'on':'')}
 $('menubtn').onclick=goHome;
 $('mic').onclick=toggle;
@@ -467,12 +535,12 @@ $('close').onclick=()=>{$('settings').hidden=true;save()};
 function setLang(l){
   lang=TX[l]?l:'nl';document.documentElement.lang=lang;
   document.querySelectorAll('#langs button').forEach(b=>b.className=b.dataset.l===lang?'on':'');
-  ['t1','d1','t2','d2','t3','d3','sett'].forEach(k=>$(k).textContent=tx(k));
+  ['t1','d1','t2','d2','t3','d3','t4','d4','sett'].forEach(k=>$(k).textContent=tx(k));
   document.querySelectorAll('#tabs button').forEach(b=>b.textContent=tx({chord:'cs',scale:'ss',an:'as'}[b.dataset.m]));
   document.querySelectorAll('#iv button').forEach(b=>b.textContent=tx('iv'+b.dataset.iv));
   [...$('inst').options||[]].forEach(o=>o.text=tx(o.value));
   [...$('sens').options||[]].forEach((o,i)=>o.text=tx(['sn','sh','sv'][i]));
-  $('ver').textContent=$('stat').textContent=tx('version')+' 13';
+  $('ver').textContent=$('stat').textContent=tx('version')+' 14';
   setMode(mode);
 }
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);save()});
@@ -485,6 +553,9 @@ $('inst').onchange=e=>{inst=e.target.value;tapped=[];setMode(mode);save()};
   if(v.pk)pk=v.pk;
   if(v.sens)$('sens').value=v.sens;
   if(v.rec)rec=v.rec;
+  if(v.best)G.best=v.best;
+  if(v.lvl)G.lvl=v.lvl;
+  if(v.gv)G.v=v.gv;
   setIv(!!v.showIv);
   setLang(v.lang||'nl');
 })();

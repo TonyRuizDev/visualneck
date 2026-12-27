@@ -12,7 +12,7 @@ Zie noten, akkoorden en toonladders op de hals van je gitaar of bas. Eén HTML-b
 - Oefenspel: vind of speel de gevraagde noot binnen 60 seconden
 - Realistische verticale hals, 21 frets
 - Stemapparaat met VU-meter (rood/groen), gitaar en bas, met Drop D, halve toon lager, open G en meer
-- Klassieke metronoom met slinger, tik tempo en maatsoort
+- Klassieke metronoom (Wittner Taktell Junior, eigen foto) met slinger, verschuifbaar gewicht, tik tempo en maatsoort
 - Akkoordenschema’s (o.a. I–V–vi–IV, 12-bar blues) die op tempo meelopen
 - Instelbare microfoongevoeligheid
 

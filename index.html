@@ -35,6 +35,7 @@ header button{background:transparent;border:2px solid transparent;font-size:22px
 #dock button.on{background:var(--acc);color:#111}
 #dock select{flex:1;width:100%}
 #dock #root{flex:0 0 76px}
+#msvg{display:block;width:100%;height:50vh;overflow:visible;touch-action:none}
 #mbpm{display:flex;align-items:center;justify-content:space-between;margin:8px 0;text-align:center}
 #mbpm b{display:block;font:700 46px Georgia,serif;line-height:1}#mbpm small{font:italic 17px Georgia,serif;color:#d9c9a3}
 #mbpm button{width:56px;height:56px;font-size:28px;border-radius:50%}
@@ -82,13 +83,13 @@ header button{background:transparent;border:2px solid transparent;font-size:22px
     <button class="tile" data-go="metro"><span class="ic"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M14 4h12l8 32H6z" fill="#8a4b22" stroke="#c98a4b" stroke-width="1.5"/><path d="M16 8h8l4 19H12z" fill="#f3e6c8"/><path d="M20 31L28 7" stroke="#b9bec6" stroke-width="2.2" stroke-linecap="round"/><rect x="22.5" y="13" width="6" height="5" rx="1" fill="#d9a441" transform="rotate(18 25.5 15.5)"/><rect x="5" y="34" width="30" height="4" rx="1.5" fill="#5c2f14"/></svg></span><span class="tt"><b id="t5"></b><small id="d5"></small></span></button>
     <button class="tile" data-go="prog"><span class="ic">🎼</span><span class="tt"><b id="t6"></b><small id="d6"></small></span></button>
   </div>
-  <div id="ver">versie 15</div>
+  <div id="ver">versie 16</div>
 </div>
 <div id="settings" hidden>
   <header><h1 id="sett"></h1><button id="close">✕</button></header>
   <select id="inst"><option value="g">Gitaar</option><option value="b">Bas</option></select>
   <select id="sens"><option value="0.0025">normaal</option><option value="0.0008" selected>hoog</option><option value="0.0003">zeer hoog</option></select>
-  <div id="stat">versie 15</div>
+  <div id="stat">versie 16</div>
 </div>
 <script>
 const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -362,7 +363,7 @@ function tick(){
   an.getFloatTimeDomainData(wave);buf.set(wave.subarray(wave.length-4096));
   const rms=Math.sqrt(buf.reduce((a,v)=>a+v*v,0)/buf.length);
   $('level').firstChild.style.width=Math.min(100,Math.sqrt(rms)*250)+'%';
-  $('stat').textContent=tx('version')+' 15 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
+  $('stat').textContent=tx('version')+' 16 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
   if(ctx.state!=='running')ctx.resume();
   if(mode==='chord'){
     if(rms>prevRms*1.8&&rms>gate()*1.6){acc.fill(0);frames=0}
@@ -541,23 +542,32 @@ function startClock(onBeat){
 }
 function stopClock(){if(!clock)return;clearInterval(clock.id);clock.later.forEach(clearTimeout);clock=null;session('auto')}
 const tempoName=b=>b<60?'Largo':b<66?'Larghetto':b<76?'Adagio':b<108?'Andante':b<120?'Moderato':b<156?'Allegro':b<176?'Vivace':b<200?'Presto':'Prestissimo';
-const weightY=()=>118+(bpm-40)/168*150;
+// hoogte van de bovenkant van het gewicht per tempo, gemeten op de foto van de Taktell Junior
+const SCALE=[[40,266],[44,282],[48,297],[52,312],[56,327],[60,345],[66,368],[72,395],[80,432],[88,470],[96,508],[104,546],[112,583],[120,624],[132,677],[144,736],[160,804],[176,877],[192,953],[208,1033]];
+const interp=(v,a,b)=>{let i=1;while(i<SCALE.length-1&&v>SCALE[i][a])i++;const p=SCALE[i-1],q=SCALE[i];return p[b]+(v-p[a])/(q[a]-p[a])*(q[b]-p[b])};
+const weightY=()=>interp(bpm,0,1)-5;
 function drawMetro(){
-  let marks='';[40,50,60,72,84,100,120,144,176,208].forEach(v=>{const y=118+(v-40)/168*150;marks+=`<path d="M128 ${y}h12M160 ${y}h12" stroke="#4a3a22"/><text x="124" y="${y+3.5}" font-size="9" fill="#3a2c18" text-anchor="end" font-family="Georgia,serif">${v}</text>`});
-  $('neck').innerHTML=`<svg viewBox="0 0 300 370" width="100%" style="display:block;max-height:46vh;margin:0 auto">
-  <defs><linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#3d1c0b"/><stop offset=".35" stop-color="#8a4a20"/><stop offset=".6" stop-color="#a55c29"/><stop offset="1" stop-color="#42200d"/></linearGradient><linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#8a6a25"/><stop offset=".45" stop-color="#f5d98a"/><stop offset="1" stop-color="#8a6a25"/></linearGradient></defs>
-  <path d="M112 14h76l68 318H44z" fill="url(#wd)" stroke="#2a1206" stroke-width="3"/><path d="M123 36h54l44 254H79z" fill="#efe0bd" stroke="#2a1206" stroke-width="2"/>${marks}
-  <g id="pend" style="transform-origin:150px 305px"><path d="M150 305V48" stroke="#9aa0a8" stroke-width="4" stroke-linecap="round"/><path id="weight" d="M136 -11h28l-5 22h-18z" fill="url(#br)" stroke="#5a4415" transform="translate(0 ${weightY()})"/></g>
-  <circle cx="150" cy="305" r="9" fill="url(#br)"/><rect x="34" y="330" width="232" height="24" rx="4" fill="url(#wd)" stroke="#2a1206" stroke-width="2"/></svg>
+  $('neck').innerHTML=`<svg id="msvg" viewBox="355 165 860 1710" aria-label="Metronoom">
+  <image href="m-body.webp" x="355" y="165" width="860" height="1710"/>
+  <g id="pend" style="transform-origin:762px 1410px"><image href="m-pend.webp" x="355" y="165" width="860" height="1710"/><image id="weight" href="m-weight.webp" x="657" y="${weightY()}" width="212" height="176" style="cursor:grab"/></g>
+  <image href="m-front.webp" x="355" y="165" width="860" height="1710" style="pointer-events:none"/></svg>
   <div id="mbpm"><button id="minus">−</button><div><b id="bv">${bpm}</b><small id="bn">${tempoName(bpm)}</small></div><button id="plus">+</button></div>
   <input id="slide" type="range" min="40" max="208" value="${bpm}" aria-label="BPM">
   <div id="dots">${'<i></i>'.repeat(beats)}</div>
   <div id="mrow"></div>`;
   if(!$('mrow')||!$('mrow').append)return;
-  const set=v=>{bpm=Math.max(40,Math.min(208,Math.round(v)));$('bv').textContent=bpm;$('bn').textContent=tempoName(bpm);$('slide').value=bpm;$('weight').setAttribute('transform','translate(0 '+weightY()+')');save()};
+  const set=v=>{bpm=Math.max(40,Math.min(208,Math.round(v)));$('bv').textContent=bpm;$('bn').textContent=tempoName(bpm);$('slide').value=bpm;$('weight').setAttribute('y',weightY());save()};
   const restart=()=>{if(clock)runMetro()};
   $('minus').onclick=()=>{set(bpm-1);restart()};$('plus').onclick=()=>{set(bpm+1);restart()};
   $('slide').oninput=e=>set(+e.target.value);$('slide').onchange=restart;
+  // schuifgewicht verslepen
+  const svg=$('msvg'),w=$('weight');let drag=null;
+  const svgY=e=>{const m=svg.getScreenCTM();return (e.clientY-m.f)/m.d};
+  if(w&&w.addEventListener){
+    w.addEventListener('pointerdown',e=>{e.preventDefault();stopClock();$('pend').style.transform='';$('mgo').textContent=tx('go_');$('mgo').className='on';drag=svgY(e)-weightY();w.setPointerCapture(e.pointerId)});
+    w.addEventListener('pointermove',e=>{if(drag===null)return;set(interp(Math.max(261,Math.min(1028,svgY(e)-drag))+5,1,0))});
+    w.addEventListener('pointerup',()=>drag=null);w.addEventListener('pointercancel',()=>drag=null);
+  }
   const sel=document.createElement('select');[1,2,3,4,6].forEach(x=>sel.add(new Option(tx('beat')+' '+x,x)));sel.value=beats;sel.onchange=()=>{beats=+sel.value;const run=!!clock;stopClock();drawMetro();if(run)runMetro();save()};
   const tap=document.createElement('button');tap.textContent=tx('tap_');tap.onclick=()=>{const n=Date.now();if(taps.length&&n-taps[taps.length-1]>2000)taps=[];taps.push(n);taps=taps.slice(-5);if(taps.length>1){set(60000*(taps.length-1)/(n-taps[0]));restart()}};
   const go_=document.createElement('button');go_.id='mgo';go_.textContent=tx(clock?'halt':'go_');go_.className=clock?'':'on';go_.onclick=()=>{if(clock){stopClock();drawMetro()}else runMetro()};
@@ -566,7 +576,7 @@ function drawMetro(){
 function runMetro(){
   startClock(n=>{if(mode!=='metro')return;[...$('dots').children].forEach((d,i)=>d.className=i===n%beats?'on':'')});
   $('mgo').textContent=tx('halt');$('mgo').className='';
-  const id=clock;const swing=()=>{if(clock!==id||mode!=='metro')return;const phase=(ac.currentTime-t0)*bpm/60;const el=$('pend');if(el)el.style.transform=`rotate(${24*Math.cos(Math.PI*phase)}deg)`;requestAnimationFrame(swing)};
+  const id=clock;const swing=()=>{if(clock!==id||mode!=='metro')return;const phase=(ac.currentTime-t0)*bpm/60;const el=$('pend');if(el)el.style.transform=`rotate(${18*Math.cos(Math.PI*phase)}deg)`;requestAnimationFrame(swing)};
   requestAnimationFrame(swing);
 }
 /* ---------- akkoordenschema's ---------- */
@@ -628,7 +638,7 @@ function setLang(l){
   document.querySelectorAll('#iv button').forEach(b=>b.textContent=tx('iv'+b.dataset.iv));
   [...$('inst').options||[]].forEach(o=>o.text=tx(o.value));
   [...$('sens').options||[]].forEach((o,i)=>o.text=tx(['sn','sh','sv'][i]));
-  $('ver').textContent=$('stat').textContent=tx('version')+' 15';
+  $('ver').textContent=$('stat').textContent=tx('version')+' 16';
   setMode(mode);
 }
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);save()});

@@ -27,6 +27,10 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
 .grid button{padding:6px 2px;font-size:13px}
 #menubtn{font-weight:600}
 #neck svg{display:block}
+#tnote{font-size:88px;font-weight:800;text-align:center;line-height:1.15}
+#tmsg{text-align:center;font-size:17px;font-weight:600;margin-bottom:14px}
+#tstr{display:flex;gap:4px;justify-content:center}
+#tstr button{flex:1;padding:6px 0}
 #level{height:3px;background:var(--line);border-radius:2px;margin-bottom:4px}
 #level i{display:block;height:100%;width:0;background:var(--acc);border-radius:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -39,13 +43,13 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
 <div id="panel">
   <div id="langs" class="grid two"><button data-l="nl">🇳🇱 Nederlands</button><button data-l="en">🇬🇧 English</button></div>
   <div id="modes" class="grid two">
-    <button data-m="pick" class="on">Scales en akkoorden</button><button data-m="chord">Akkoord herkennen</button><button data-m="scale">Scale herkennen</button><button data-m="an">Greep analyseren</button>
+    <button data-m="pick" class="on">Scales en akkoorden</button><button data-m="chord">Akkoord herkennen</button><button data-m="scale">Scale herkennen</button><button data-m="an">Greep analyseren</button><button data-m="tune" style="grid-column:1/-1">Stemmen</button>
   </div>
   <div class="row"><select id="inst"><option value="g">Gitaar</option><option value="b">Bas</option></select><button id="mic">🎙 Microfoon aan</button></div>
   <div class="row"><select id="sens"><option value="0.0025">Gevoeligheid: normaal</option><option value="0.0008" selected>Gevoeligheid: hoog</option><option value="0.0003">Gevoeligheid: zeer hoog</option></select></div>
   <div id="sub"></div>
   <div class="row" id="opts"></div>
-  <div id="stat">versie 8</div>
+  <div id="stat">versie 9</div>
   <button id="show">Toon hals ▶</button>
 </div>
 <script>
@@ -56,11 +60,11 @@ const TUN={g:[40,45,50,55,59,64],b:[28,33,38,43]};
 const $=id=>document.getElementById(id);
 let lang='nl';
 const TX={
-nl:{pick:'Scales en akkoorden',chord:'Akkoord herkennen',scale:'Scale herkennen',an:'Greep analyseren',g:'Gitaar',b:'Bas',micOn:'🎙 Microfoon aan',micOff:'■ Microfoon uit',sn:'Gevoeligheid: normaal',sh:'Gevoeligheid: hoog',sv:'Gevoeligheid: zeer hoog',show:'Toon hals ▶',
+nl:{pick:'Scales en akkoorden',chord:'Akkoord herkennen',scale:'Scale herkennen',an:'Greep analyseren',tune:'Stemmen',low:'te laag ▲ draai strakker',high:'te hoog ▼ draai losser',ok:'✓ gestemd',pluck:'Sla één snaar aan',g:'Gitaar',b:'Bas',micOn:'🎙 Microfoon aan',micOff:'■ Microfoon uit',sn:'Gevoeligheid: normaal',sh:'Gevoeligheid: hoog',sv:'Gevoeligheid: zeer hoog',show:'Toon hals ▶',
  notes:'Noten: ',shapeHint:'. Fel = greep, vaag = andere posities.',noMic:'Microfoon niet beschikbaar. Net toegestaan? Tik nog eens op Toon hals. Open de link in Safari (niet in de Claude-app) en sta de microfoon toe. De modus Scales en akkoorden werkt ook zonder.',
  heard:'Gehoord: ',clear:'↺ Wis',also:'. Ook: ',tap:'Tik op de hals, één noot per snaar.',root:'Grondtoon',scales:'Scales',chords:'Akkoorden',std:'standaardgreep',shape:'-vorm',whole:'hele hals',position:'positie ',targetOff:'doelnoten: uit',target:'doel: ',
  strum:'Sla een akkoord aan en laat het even klinken.',play:'Speel de noten één voor één. Begin bij de grondtoon.',single:'Losse noot. Alle plekken op de hals.',version:'versie',signal:'signaal',silent:' (geen geluid)'},
-en:{pick:'Scales and chords',chord:'Detect chord',scale:'Detect scale',an:'Name a shape',g:'Guitar',b:'Bass',micOn:'🎙 Microphone on',micOff:'■ Microphone off',sn:'Sensitivity: normal',sh:'Sensitivity: high',sv:'Sensitivity: very high',show:'Show neck ▶',
+en:{pick:'Scales and chords',chord:'Detect chord',scale:'Detect scale',an:'Name a shape',tune:'Tuner',low:'too low ▲ tighten',high:'too high ▼ loosen',ok:'✓ in tune',pluck:'Pluck one string',g:'Guitar',b:'Bass',micOn:'🎙 Microphone on',micOff:'■ Microphone off',sn:'Sensitivity: normal',sh:'Sensitivity: high',sv:'Sensitivity: very high',show:'Show neck ▶',
  notes:'Notes: ',shapeHint:'. Bright = shape, faded = other positions.',noMic:'Microphone unavailable. Just allowed it? Tap Show neck again. Open the link in Safari (not in the Claude app) and allow the microphone. Scales and chords also works without it.',
  heard:'Heard: ',clear:'↺ Clear',also:'. Also: ',tap:'Tap the neck, one note per string.',root:'Root note',scales:'Scales',chords:'Chords',std:'standard shape',shape:' shape',whole:'whole neck',position:'position ',targetOff:'target notes: off',target:'target: ',
  strum:'Strum a chord and let it ring.',play:'Play the notes one by one. Start on the root.',single:'Single note. Every place on the neck.',version:'version',signal:'signal',silent:' (no sound)'}};
@@ -118,7 +122,40 @@ function strings(g){
   }
   return o;
 }
+/* ---------- stemapparaat ---------- */
+let lock=-1,hist=[],needle=0;
+const hz=m=>440*2**((m-69)/12);
+function tuneRead(f){ // dichtstbijzijnde (of vastgezette) snaar + afwijking in cents
+  const t=TUN[inst];let s=lock;
+  if(s<0||s>=t.length){s=0;t.forEach((m,i)=>{if(Math.abs(Math.log2(f/hz(m)))<Math.abs(Math.log2(f/hz(t[s]))))s=i})}
+  return {s,cents:1200*Math.log2(f/hz(t[s]))};
+}
+function drawTuner(){
+  const pt=(c,r)=>{const a=c/50*60*Math.PI/180;return (150+r*Math.sin(a)).toFixed(1)+' '+(185-r*Math.cos(a)).toFixed(1)};
+  const arc=(a,b,col)=>`<path d="M${pt(a,140)}A140 140 0 0 1 ${pt(b,140)}" fill="none" stroke="${col}" stroke-width="16"/>`;
+  let o='<svg viewBox="0 0 300 215" width="100%">'+arc(-50,-5,'#e5362b')+arc(-5,5,'#22c55e')+arc(5,50,'#e5362b');
+  for(let c=-50;c<=50;c+=5){const big=c%25===0;o+=`<path d="M${pt(c,129)}L${pt(c,big?116:122)}" stroke="#ddd" stroke-width="${big?2.5:1}"/>`;
+    if(big){const [x,y]=pt(c,102).split(' ');o+=`<text x="${x}" y="${+y+4}" fill="#8b9099" font-size="11" text-anchor="middle">${c>0?'+':''}${c}</text>`}}
+  o+='<line id="ndl" x1="150" y1="185" x2="150" y2="52" stroke="#8b9099" stroke-width="3.5" stroke-linecap="round" style="transform-origin:150px 185px;transition:transform .12s linear"/><circle cx="150" cy="185" r="10" fill="#ddd"/><text id="cnt" x="150" y="212" fill="#8b9099" font-size="13" text-anchor="middle"></text></svg>';
+  o+=`<div id="tnote">–</div><div id="tmsg">${tx('pluck')}</div><div id="tstr"></div>`;
+  $('neck').innerHTML=o;
+  const bar=$('tstr');if(!bar||!bar.append)return;
+  [-1,...TUN[inst].keys()].forEach(i=>{const b=document.createElement('button');b.textContent=i<0?'Auto':N[TUN[inst][i]%12];if(i===lock)b.className='on';b.onclick=()=>{lock=i;hist=[];drawTuner()};bar.append(b)});
+}
+function updateTuner(f){
+  const r=tuneRead(f);
+  if(hist.length&&hist[0].s!==r.s)hist=[];
+  hist.push(r);if(hist.length>5)hist.shift();
+  const c=hist.map(h=>h.cents).sort((a,b)=>a-b)[hist.length>>1];
+  const good=Math.abs(c)<=5,col=good?'#22c55e':'#e5362b';
+  $('ndl').style.transform=`rotate(${Math.max(-50,Math.min(50,c))*1.2}deg)`;
+  $('ndl').setAttribute('stroke',col);
+  $('tnote').textContent=N[TUN[inst][r.s]%12];$('tnote').style.color=col;
+  $('tmsg').textContent=tx(good?'ok':c<0?'low':'high');$('tmsg').style.color=col;
+  $('cnt').textContent=(c>0?'+':'')+Math.round(c)+' cent · '+f.toFixed(1)+' Hz';
+}
 function draw(){
+  if(mode==='tune'){drawTuner();return}
   const t=TUN[inst],F=FR,g=geo(),{W,H,cx,half,Y,Yf,rad}=g;
   const X=(s,f)=>g.X(s,Y(f));
   let o=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="margin:0 auto">`+wood(g)+strings(g);
@@ -263,7 +300,7 @@ function tick(){
   an.getFloatTimeDomainData(wave);buf.set(wave.subarray(wave.length-4096));
   const rms=Math.sqrt(buf.reduce((a,v)=>a+v*v,0)/buf.length);
   $('level').firstChild.style.width=Math.min(100,Math.sqrt(rms)*250)+'%';
-  $('stat').textContent=tx('version')+' 8 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
+  $('stat').textContent=tx('version')+' 9 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
   if(ctx.state!=='running')ctx.resume();
   if(mode==='chord'){
     if(rms>prevRms*1.8&&rms>gate()*1.6){acc.fill(0);frames=0}
@@ -285,6 +322,9 @@ function tick(){
     if(same!==3)return;
     const pc=midi%12;if(first<0)first=pc;count[pc]++;
     scaleUI(midi);
+  }else if(mode==='tune'){
+    const f=rms>gate()&&pitch(buf,ctx.sampleRate);
+    if(f)updateTuner(f);
   }else{
     const f=rms>gate()&&pitch(buf,ctx.sampleRate);
     const midi=f?Math.round(69+12*Math.log2(f/440)):-1;
@@ -371,12 +411,12 @@ function setMode(m){
   document.querySelectorAll('#modes button').forEach(b=>b.className=b.dataset.m===m?'on':'');
   $('opts').innerHTML='';view={set:[],root:-1,now:-1,shape:null};$('big').textContent='–';
   $('sub').textContent=m==='chord'?tx('strum'):tx('play');
-  tapped=[];m==='pick'?pickUI():m==='an'?analyse():draw();
+  tapped=[];m==='tune'?($('big').textContent=tx('tune'),$('sub').textContent='',lock=-1,hist=[],draw()):m==='pick'?pickUI():m==='an'?analyse():draw();
 }
 function save(){try{localStorage.setItem('hals',JSON.stringify({lang,mode,inst,pk,sens:$('sens').value}))}catch(e){}}
 function openMenu(){$('panel').hidden=false}
 $('menubtn').onclick=openMenu;
-$('show').onclick=()=>{$('panel').hidden=true;save();if((mode==='chord'||mode==='scale')&&!stream)toggle();draw()};
+$('show').onclick=()=>{$('panel').hidden=true;save();if((mode==='chord'||mode==='scale'||mode==='tune')&&!stream)toggle();draw()};
 $('mic').onclick=toggle;
 function setLang(l){
   lang=TX[l]?l:'nl';document.documentElement.lang=lang;
@@ -384,7 +424,7 @@ function setLang(l){
   document.querySelectorAll('#modes button').forEach(b=>b.textContent=tx(b.dataset.m));
   [...$('inst').options||[]].forEach(o=>o.text=tx(o.value));
   [...$('sens').options||[]].forEach((o,i)=>o.text=tx(['sn','sh','sv'][i]));
-  $('mic').textContent=tx(stream?'micOff':'micOn');$('show').textContent=tx('show');$('stat').textContent=tx('version')+' 8';
+  $('mic').textContent=tx(stream?'micOff':'micOn');$('show').textContent=tx('show');$('stat').textContent=tx('version')+' 9';
   setMode(mode);
 }
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);save()});

@@ -1,5 +1,7 @@
 # VisualNeck
 
+🇬🇧 See notes, chords and scales on your guitar or bass neck. Single HTML file, runs in the browser. Pick 🇳🇱 or 🇬🇧 in the menu.
+
 Zie noten, akkoorden en toonladders op de hals van je gitaar of bas. Eén HTML-bestand, werkt in de browser (ook Safari op iPhone). Geluid wordt alleen op het apparaat zelf verwerkt.
 
 ## Functies

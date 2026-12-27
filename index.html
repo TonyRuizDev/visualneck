@@ -37,6 +37,7 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
 <div id="level"><i></i></div>
 <div id="neck"></div>
 <div id="panel">
+  <div id="langs" class="grid two"><button data-l="nl">🇳🇱 Nederlands</button><button data-l="en">🇬🇧 English</button></div>
   <div id="modes" class="grid two">
     <button data-m="pick" class="on">Scales en akkoorden</button><button data-m="chord">Akkoord herkennen</button><button data-m="scale">Scale herkennen</button><button data-m="an">Greep analyseren</button>
   </div>
@@ -44,7 +45,7 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
   <div class="row"><select id="sens"><option value="0.0025">Gevoeligheid: normaal</option><option value="0.0008" selected>Gevoeligheid: hoog</option><option value="0.0003">Gevoeligheid: zeer hoog</option></select></div>
   <div id="sub"></div>
   <div class="row" id="opts"></div>
-  <div id="stat">versie 6</div>
+  <div id="stat">versie 7</div>
   <button id="show">Toon hals ▶</button>
 </div>
 <script>
@@ -53,6 +54,19 @@ const CH={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'maj7':[0,4,7,11],'m7':[0,3,7,10
 const SC={'majeur':[0,2,4,5,7,9,11],'mineur':[0,2,3,5,7,8,10],'mineur pentatonisch':[0,3,5,7,10],'majeur pentatonisch':[0,2,4,7,9],'blues':[0,3,5,6,7,10],'dorisch':[0,2,3,5,7,9,10],'mixolydisch':[0,2,4,5,7,9,10],'harmonisch mineur':[0,2,3,5,7,8,11]};
 const TUN={g:[40,45,50,55,59,64],b:[28,33,38,43]};
 const $=id=>document.getElementById(id);
+let lang='nl';
+const TX={
+nl:{pick:'Scales en akkoorden',chord:'Akkoord herkennen',scale:'Scale herkennen',an:'Greep analyseren',g:'Gitaar',b:'Bas',micOn:'🎙 Microfoon aan',micOff:'■ Microfoon uit',sn:'Gevoeligheid: normaal',sh:'Gevoeligheid: hoog',sv:'Gevoeligheid: zeer hoog',show:'Toon hals ▶',
+ notes:'Noten: ',shapeHint:'. Fel = greep, vaag = andere posities.',noMic:'Microfoon niet beschikbaar. Net toegestaan? Tik nog eens op Toon hals. Open de link in Safari (niet in de Claude-app) en sta de microfoon toe. De modus Scales en akkoorden werkt ook zonder.',
+ heard:'Gehoord: ',clear:'↺ Wis',also:'. Ook: ',tap:'Tik op de hals, één noot per snaar.',root:'Grondtoon',scales:'Scales',chords:'Akkoorden',std:'standaardgreep',shape:'-vorm',whole:'hele hals',position:'positie ',targetOff:'doelnoten: uit',target:'doel: ',
+ strum:'Sla een akkoord aan en laat het even klinken.',play:'Speel de noten één voor één. Begin bij de grondtoon.',single:'Losse noot. Alle plekken op de hals.',version:'versie',signal:'signaal',silent:' (geen geluid)'},
+en:{pick:'Scales and chords',chord:'Detect chord',scale:'Detect scale',an:'Name a shape',g:'Guitar',b:'Bass',micOn:'🎙 Microphone on',micOff:'■ Microphone off',sn:'Sensitivity: normal',sh:'Sensitivity: high',sv:'Sensitivity: very high',show:'Show neck ▶',
+ notes:'Notes: ',shapeHint:'. Bright = shape, faded = other positions.',noMic:'Microphone unavailable. Just allowed it? Tap Show neck again. Open the link in Safari (not in the Claude app) and allow the microphone. Scales and chords also works without it.',
+ heard:'Heard: ',clear:'↺ Clear',also:'. Also: ',tap:'Tap the neck, one note per string.',root:'Root note',scales:'Scales',chords:'Chords',std:'standard shape',shape:' shape',whole:'whole neck',position:'position ',targetOff:'target notes: off',target:'target: ',
+ strum:'Strum a chord and let it ring.',play:'Play the notes one by one. Start on the root.',single:'Single note. Every place on the neck.',version:'version',signal:'signal',silent:' (no sound)'}};
+const tx=k=>TX[lang][k];
+const SCEN={'majeur':'major','mineur':'minor','mineur pentatonisch':'minor pentatonic','majeur pentatonisch':'major pentatonic','blues':'blues','dorisch':'dorian','mixolydisch':'mixolydian','harmonisch mineur':'harmonic minor'};
+const scn=n=>lang==='en'?SCEN[n]||n:n;
 let mode='chord',inst='g',view={set:[],root:-1,now:-1,shape:null},tapped=[];
 
 /* ---------- hals ---------- */
@@ -128,9 +142,9 @@ function nameNotes(midis){
 function analyse(){
   const res=nameNotes(tapped.map((f,s)=>f===undefined?null:TUN[inst][s]+f).filter(x=>x!==null));
   $('big').textContent=res?res.hits[0]||'?':'–';
-  $('sub').textContent=res?'Noten: '+res.pcs.map(p=>N[p]).join(' · ')+(res.hits.length>1?'. Ook: '+res.hits.slice(1).join(', '):''):'Tik op de hals, één noot per snaar.';
+  $('sub').textContent=res?tx('notes')+res.pcs.map(p=>N[p]).join(' · ')+(res.hits.length>1?tx('also')+res.hits.slice(1).join(', '):''):tx('tap');
   const o=$('opts');o.innerHTML='';
-  const w=document.createElement('button');w.textContent='↺ Wis';w.onclick=()=>{tapped=[];analyse()};o.append(w);
+  const w=document.createElement('button');w.textContent=tx('clear');w.onclick=()=>{tapped=[];analyse()};o.append(w);
   view={set:[],root:-1,now:-1,shape:null};draw();
 }
 if(window.addEventListener)window.addEventListener('resize',()=>draw());
@@ -144,7 +158,7 @@ $('neck').addEventListener('click',e=>{
 function showChord(r,q){
   view={set:CH[q].map(i=>(i+r)%12),root:r,now:-1,shape:inst==='g'?voicing(r,q):null};
   $('big').textContent=N[r]+q;
-  $('sub').textContent='Noten: '+view.set.map(p=>N[p]).join(' · ')+(inst==='g'?'. Fel = greep, vaag = andere posities.':'');
+  $('sub').textContent=tx('notes')+view.set.map(p=>N[p]).join(' · ')+(inst==='g'?tx('shapeHint'):'');
   draw();
 }
 function showScale(r,n,now=-1){
@@ -185,7 +199,7 @@ function single(c,f){ // is het maar één noot? geef dan de midi-waarde
 }
 function showNote(m){
   view={set:[m%12],root:m%12,now:m,shape:null};
-  $('big').textContent=N[m%12];$('sub').textContent='Losse noot. Alle plekken op de hals.';draw();
+  $('big').textContent=N[m%12];$('sub').textContent=tx('single');draw();
 }
 function pitch(buf,sr){ // YIN
   const W=buf.length>>1,maxT=Math.min(W,Math.floor(sr/38)),minT=Math.floor(sr/1200);
@@ -217,7 +231,7 @@ function tick(){
   an.getFloatTimeDomainData(wave);buf.set(wave.subarray(wave.length-4096));
   const rms=Math.sqrt(buf.reduce((a,v)=>a+v*v,0)/buf.length);
   $('level').firstChild.style.width=Math.min(100,Math.sqrt(rms)*250)+'%';
-  $('stat').textContent='versie 6 · audio '+ctx.state+' · signaal '+(rms*1000).toFixed(1)+(rms?'':' (geen geluid)');
+  $('stat').textContent=tx('version')+' 7 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
   if(ctx.state!=='running')ctx.resume();
   if(mode==='chord'){
     if(rms>prevRms*1.8&&rms>gate()*1.6){acc.fill(0);frames=0}
@@ -248,11 +262,11 @@ function tick(){
 function scaleUI(midi){
   const g=guessScales(count),sel=chosen||g[0];
   $('big').textContent=N[midi%12];
-  $('sub').textContent='Gehoord: '+count.map((v,i)=>v?N[i]:null).filter(Boolean).join(' ')+' → '+N[sel.r]+' '+sel.n;
+  $('sub').textContent=tx('heard')+count.map((v,i)=>v?N[i]:null).filter(Boolean).join(' ')+' → '+N[sel.r]+' '+scn(sel.n);
   showScale(sel.r,sel.n,midi);
   const o=$('opts');o.innerHTML='';
-  g.forEach(x=>{const b=document.createElement('button');b.textContent=N[x.r]+' '+x.n;if(x.r===sel.r&&x.n===sel.n)b.className='on';b.onclick=()=>{chosen=x;scaleUI(midi)};o.append(b)});
-  const w=document.createElement('button');w.textContent='↺ Wis';w.onclick=()=>setMode('scale');o.append(w);
+  g.forEach(x=>{const b=document.createElement('button');b.textContent=N[x.r]+' '+scn(x.n);if(x.r===sel.r&&x.n===sel.n)b.className='on';b.onclick=()=>{chosen=x;scaleUI(midi)};o.append(b)});
+  const w=document.createElement('button');w.textContent=tx('clear');w.onclick=()=>setMode('scale');o.append(w);
   draw();
 }
 async function toggle(){
@@ -265,16 +279,16 @@ async function toggle(){
     ctx.createMediaStreamSource(stream).connect(an);
     const mute=ctx.createGain();mute.gain.value=0;an.connect(mute);mute.connect(ctx.destination);
     timer=setInterval(tick,70);
-    $('mic').textContent='■ Microfoon uit';$('mic').className='on';
+    $('mic').textContent=tx('micOff');$('mic').className='on';
     try{await navigator.wakeLock.request('screen')}catch(e){}
   }catch(e){
     stop();
-    $('sub').textContent=(openMenu(),'')+'Microfoon niet beschikbaar. Net toegestaan? Tik nog eens op Toon hals. Open de link in Safari (niet in de Claude-app) en sta de microfoon toe. "Zelf kiezen" werkt wel.';
+    $('sub').textContent=(openMenu(),'')+tx('noMic');
   }
 }
 function stop(){
   clearInterval(timer);stream&&stream.getTracks().forEach(t=>t.stop());stream=null;ctx&&ctx.close();ctx=null;
-  $('mic').textContent='🎙 Microfoon aan';$('mic').className='';$('level').firstChild.style.width=0;
+  $('mic').textContent=tx('micOn');$('mic').className='';$('level').firstChild.style.width=0;
 }
 
 /* ---------- bediening ---------- */
@@ -288,32 +302,32 @@ function buildPick(){
   {
     const box_=document.createElement('div');box_.id='menu';
     const part=(title,cls)=>{const h=document.createElement('h3');h.textContent=title;const g=document.createElement('div');g.className='grid '+cls;box_.append(h,g);return g};
-    const roots=part('Grondtoon','six');
+    const roots=part(tx('root'),'six');
     N.forEach((x,i)=>btn(roots,x,i===pk.r,()=>{pk.r=i;pk.t='';pickUI()}));
-    const scales=part('Scales','two');
-    Object.keys(SC).forEach(x=>btn(scales,x,pk.k==='s:'+x,()=>{pk.k='s:'+x;pk.p=pk.t='';pickUI()}));
-    const chords=part('Akkoorden','four');
+    const scales=part(tx('scales'),'two');
+    Object.keys(SC).forEach(x=>btn(scales,scn(x),pk.k==='s:'+x,()=>{pk.k='s:'+x;pk.p=pk.t='';pickUI()}));
+    const chords=part(tx('chords'),'four');
     Object.keys(CH).forEach(q=>btn(chords,q||'maj',pk.k==='c:'+q,()=>{pk.k='c:'+q;pk.p=pk.t='';pickUI()}));
     o.append(box_);
   }
   if(type==='c'){
     showChord(pk.r,n);
     if(inst==='g'&&CAGED[n]){
-      const c=sel();c.add(new Option('standaardgreep',''));'CAGED'.split('').forEach(x=>c.add(new Option(x+'-vorm',x)));
+      const c=sel();c.add(new Option(tx('std'),''));'CAGED'.split('').forEach(x=>c.add(new Option(x+tx('shape'),x)));
       c.value=pk.p;c.onchange=()=>{pk.p=c.value;pickUI()};o.append(c);
       if(pk.p){view.shape=caged(pk.r,n,pk.p);draw()}
     }
     return;
   }
   showScale(pk.r,n);
-  $('big').textContent=N[pk.r]+' '+n;$('sub').textContent=n+': '+view.set.map(p=>N[p]).join(' · ');
-  const p=sel();p.add(new Option('hele hals',''));
+  $('big').textContent=N[pk.r]+' '+scn(n);$('sub').textContent=scn(n)+': '+view.set.map(p=>N[p]).join(' · ');
+  const p=sel();p.add(new Option(tx('whole'),''));
   const np=PENT.includes(n)?5:SC[n].length;
-  for(let i=0;i<np;i++)p.add(new Option('positie '+(i+1),i));
+  for(let i=0;i<np;i++)p.add(new Option(tx('position')+(i+1),i));
   p.value=pk.p;p.onchange=()=>{pk.p=p.value;pickUI()};
-  const t=sel();t.add(new Option('doelnoten: uit',''));
+  const t=sel();t.add(new Option(tx('targetOff'),''));
   for(const root of view.set)for(const q of ['','m','7','maj7','m7','dim']){
-    if(CH[q].every(i=>view.set.includes((root+i)%12)))t.add(new Option('doel: '+N[root]+q,root+':'+q));
+    if(CH[q].every(i=>view.set.includes((root+i)%12)))t.add(new Option(tx('target')+N[root]+q,root+':'+q));
   }
   t.value=pk.t;t.onchange=()=>{pk.t=t.value;pk.p='';pickUI()};
   o.append(p,t);
@@ -324,21 +338,32 @@ function setMode(m){
   mode=m;count.fill(0);acc.fill(0);first=-1;last=-1;chosen=null;
   document.querySelectorAll('#modes button').forEach(b=>b.className=b.dataset.m===m?'on':'');
   $('opts').innerHTML='';view={set:[],root:-1,now:-1,shape:null};$('big').textContent='–';
-  $('sub').textContent=m==='chord'?'Sla een akkoord aan en laat het even klinken.':'Speel de noten één voor één. Begin bij de grondtoon.';
+  $('sub').textContent=m==='chord'?tx('strum'):tx('play');
   tapped=[];m==='pick'?pickUI():m==='an'?analyse():draw();
 }
-function save(){try{localStorage.setItem('hals',JSON.stringify({mode,inst,pk,sens:$('sens').value}))}catch(e){}}
+function save(){try{localStorage.setItem('hals',JSON.stringify({lang,mode,inst,pk,sens:$('sens').value}))}catch(e){}}
 function openMenu(){$('panel').hidden=false}
 $('menubtn').onclick=openMenu;
 $('show').onclick=()=>{$('panel').hidden=true;save();if((mode==='chord'||mode==='scale')&&!stream)toggle();draw()};
 $('mic').onclick=toggle;
+function setLang(l){
+  lang=TX[l]?l:'nl';document.documentElement.lang=lang;
+  document.querySelectorAll('#langs button').forEach(b=>b.className=b.dataset.l===lang?'on':'');
+  document.querySelectorAll('#modes button').forEach(b=>b.textContent=tx(b.dataset.m));
+  [...$('inst').options||[]].forEach(o=>o.text=tx(o.value));
+  [...$('sens').options||[]].forEach((o,i)=>o.text=tx(['sn','sh','sv'][i]));
+  $('mic').textContent=tx(stream?'micOff':'micOn');$('show').textContent=tx('show');$('stat').textContent=tx('version')+' 7';
+  setMode(mode);
+}
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);save()});
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $('inst').onchange=e=>{inst=e.target.value;tapped=[];mode==='pick'?pickUI():mode==='an'?analyse():draw()};
 (()=>{let v={};try{v=JSON.parse(localStorage.getItem('hals'))||{}}catch(e){}
   if(v.inst)$('inst').value=inst=v.inst;
   if(v.pk)pk=v.pk;
   if(v.sens)$('sens').value=v.sens;
-  setMode(v.mode||'pick');
+  mode=v.mode||'pick';
+  setLang(v.lang||'nl');
 })();
 </script>
 </body>

@@ -8,6 +8,7 @@ Zie noten, akkoorden en toonladders op de hals van je gitaar of bas. Eén HTML-b
 - Akkoord- en toonladderherkenning via de microfoon
 - Toonladders en akkoorden in elke toonsoort, pentatonische posities, CAGED-vormen, doelnoten
 - Greep-analyzer: tik een greep aan en zie de naam
+- Startscherm met Hals, Herkennen en Stemmen; schakelen tussen noten en intervallen
 - Realistische verticale hals, 21 frets
 - Stemapparaat met VU-meter (rood/groen), gitaar en bas
 - Instelbare microfoongevoeligheid

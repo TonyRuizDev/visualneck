@@ -8,10 +8,12 @@ Zie noten, akkoorden en toonladders op de hals van je gitaar of bas. Eén HTML-b
 - Akkoord- en toonladderherkenning via de microfoon
 - Toonladders en akkoorden in elke toonsoort, pentatonische posities, CAGED-vormen, doelnoten
 - Greep-analyzer: tik een greep aan en zie de naam
-- Startscherm met Hals, Herkennen en Stemmen; schakelen tussen noten en intervallen
+- Startscherm met Hals, Herkennen, Stemmen, Oefenen, Metronoom en Schema’s; schakelen tussen noten en intervallen
 - Oefenspel: vind of speel de gevraagde noot binnen 60 seconden
 - Realistische verticale hals, 21 frets
-- Stemapparaat met VU-meter (rood/groen), gitaar en bas
+- Stemapparaat met VU-meter (rood/groen), gitaar en bas, met Drop D, halve toon lager, open G en meer
+- Klassieke metronoom met slinger, tik tempo en maatsoort
+- Akkoordenschema’s (o.a. I–V–vi–IV, 12-bar blues) die op tempo meelopen
 - Instelbare microfoongevoeligheid
 
 ## Gebruik

@@ -1,4 +1,6 @@
-# VisualNeck
+<p align="center"><img src="banner.jpg" alt="VisualNeck – The Guitar App" width="420"></p>
+
+# VisualNeck – The Guitar App
 
 🇬🇧 See notes, chords and scales on your guitar or bass neck. Single HTML file, runs in the browser. Pick 🇳🇱 or 🇬🇧 in the menu.
 

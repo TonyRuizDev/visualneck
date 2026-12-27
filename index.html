@@ -27,8 +27,7 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
 .grid button{padding:6px 2px;font-size:13px}
 #menubtn{font-weight:600}
 #neck svg{display:block}
-#tnote{font-size:88px;font-weight:800;text-align:center;line-height:1.15}
-#tmsg{text-align:center;font-size:17px;font-weight:600;margin-bottom:14px}
+#tmsg{text-align:center;font-size:17px;font-weight:600;margin:14px 0}
 #tstr{display:flex;gap:4px;justify-content:center}
 #tstr button{flex:1;padding:6px 0}
 #level{height:3px;background:var(--line);border-radius:2px;margin-bottom:4px}
@@ -49,7 +48,7 @@ button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:6
   <div class="row"><select id="sens"><option value="0.0025">Gevoeligheid: normaal</option><option value="0.0008" selected>Gevoeligheid: hoog</option><option value="0.0003">Gevoeligheid: zeer hoog</option></select></div>
   <div id="sub"></div>
   <div class="row" id="opts"></div>
-  <div id="stat">versie 9</div>
+  <div id="stat">versie 10</div>
   <button id="show">Toon hals ▶</button>
 </div>
 <script>
@@ -60,11 +59,11 @@ const TUN={g:[40,45,50,55,59,64],b:[28,33,38,43]};
 const $=id=>document.getElementById(id);
 let lang='nl';
 const TX={
-nl:{pick:'Scales en akkoorden',chord:'Akkoord herkennen',scale:'Scale herkennen',an:'Greep analyseren',tune:'Stemmen',low:'te laag ▲ draai strakker',high:'te hoog ▼ draai losser',ok:'✓ gestemd',pluck:'Sla één snaar aan',g:'Gitaar',b:'Bas',micOn:'🎙 Microfoon aan',micOff:'■ Microfoon uit',sn:'Gevoeligheid: normaal',sh:'Gevoeligheid: hoog',sv:'Gevoeligheid: zeer hoog',show:'Toon hals ▶',
+nl:{pick:'Scales en akkoorden',chord:'Akkoord herkennen',scale:'Scale herkennen',an:'Greep analyseren',tune:'Stemmen',home:'☰ Hoofdmenu',low:'te laag ▲ draai strakker',high:'te hoog ▼ draai losser',ok:'✓ gestemd',pluck:'Sla één snaar aan',g:'Gitaar',b:'Bas',micOn:'🎙 Microfoon aan',micOff:'■ Microfoon uit',sn:'Gevoeligheid: normaal',sh:'Gevoeligheid: hoog',sv:'Gevoeligheid: zeer hoog',show:'Toon hals ▶',
  notes:'Noten: ',shapeHint:'. Fel = greep, vaag = andere posities.',noMic:'Microfoon niet beschikbaar. Net toegestaan? Tik nog eens op Toon hals. Open de link in Safari (niet in de Claude-app) en sta de microfoon toe. De modus Scales en akkoorden werkt ook zonder.',
  heard:'Gehoord: ',clear:'↺ Wis',also:'. Ook: ',tap:'Tik op de hals, één noot per snaar.',root:'Grondtoon',scales:'Scales',chords:'Akkoorden',std:'standaardgreep',shape:'-vorm',whole:'hele hals',position:'positie ',targetOff:'doelnoten: uit',target:'doel: ',
  strum:'Sla een akkoord aan en laat het even klinken.',play:'Speel de noten één voor één. Begin bij de grondtoon.',single:'Losse noot. Alle plekken op de hals.',version:'versie',signal:'signaal',silent:' (geen geluid)'},
-en:{pick:'Scales and chords',chord:'Detect chord',scale:'Detect scale',an:'Name a shape',tune:'Tuner',low:'too low ▲ tighten',high:'too high ▼ loosen',ok:'✓ in tune',pluck:'Pluck one string',g:'Guitar',b:'Bass',micOn:'🎙 Microphone on',micOff:'■ Microphone off',sn:'Sensitivity: normal',sh:'Sensitivity: high',sv:'Sensitivity: very high',show:'Show neck ▶',
+en:{pick:'Scales and chords',chord:'Detect chord',scale:'Detect scale',an:'Name a shape',tune:'Tuner',home:'☰ Main menu',low:'too low ▲ tighten',high:'too high ▼ loosen',ok:'✓ in tune',pluck:'Pluck one string',g:'Guitar',b:'Bass',micOn:'🎙 Microphone on',micOff:'■ Microphone off',sn:'Sensitivity: normal',sh:'Sensitivity: high',sv:'Sensitivity: very high',show:'Show neck ▶',
  notes:'Notes: ',shapeHint:'. Bright = shape, faded = other positions.',noMic:'Microphone unavailable. Just allowed it? Tap Show neck again. Open the link in Safari (not in the Claude app) and allow the microphone. Scales and chords also works without it.',
  heard:'Heard: ',clear:'↺ Clear',also:'. Also: ',tap:'Tap the neck, one note per string.',root:'Root note',scales:'Scales',chords:'Chords',std:'standard shape',shape:' shape',whole:'whole neck',position:'position ',targetOff:'target notes: off',target:'target: ',
  strum:'Strum a chord and let it ring.',play:'Play the notes one by one. Start on the root.',single:'Single note. Every place on the neck.',version:'version',signal:'signal',silent:' (no sound)'}};
@@ -130,14 +129,19 @@ function tuneRead(f){ // dichtstbijzijnde (of vastgezette) snaar + afwijking in 
   if(s<0||s>=t.length){s=0;t.forEach((m,i)=>{if(Math.abs(Math.log2(f/hz(m)))<Math.abs(Math.log2(f/hz(t[s]))))s=i})}
   return {s,cents:1200*Math.log2(f/hz(t[s]))};
 }
+const SEG={a:'M128 130h44l-7 8h-30z',b:'M174 132v36l-4 4-4-6v-27z',c:'M174 176v36l-8-7v-27l4-6z',d:'M128 214h44l-7-8h-30z',e:'M126 176v36l8-7v-27l-4-6z',f:'M126 132v36l4 4 4-6v-27z',g:'M130 172l5-4h30l5 4-5 4h-30z'};
+const LETTER={C:'adef',D:'bcdeg',E:'adefg',F:'aefg',G:'acdef',A:'abcefg',B:'cdefg'};
+const RED='#ff3b30',GRN='#2ee66b',OFF='#2a2d31';
 function drawTuner(){
-  const pt=(c,r)=>{const a=c/50*60*Math.PI/180;return (150+r*Math.sin(a)).toFixed(1)+' '+(185-r*Math.cos(a)).toFixed(1)};
-  const arc=(a,b,col)=>`<path d="M${pt(a,140)}A140 140 0 0 1 ${pt(b,140)}" fill="none" stroke="${col}" stroke-width="16"/>`;
-  let o='<svg viewBox="0 0 300 215" width="100%">'+arc(-50,-5,'#e5362b')+arc(-5,5,'#22c55e')+arc(5,50,'#e5362b');
-  for(let c=-50;c<=50;c+=5){const big=c%25===0;o+=`<path d="M${pt(c,129)}L${pt(c,big?116:122)}" stroke="#ddd" stroke-width="${big?2.5:1}"/>`;
-    if(big){const [x,y]=pt(c,102).split(' ');o+=`<text x="${x}" y="${+y+4}" fill="#8b9099" font-size="11" text-anchor="middle">${c>0?'+':''}${c}</text>`}}
-  o+='<line id="ndl" x1="150" y1="185" x2="150" y2="52" stroke="#8b9099" stroke-width="3.5" stroke-linecap="round" style="transform-origin:150px 185px;transition:transform .12s linear"/><circle cx="150" cy="185" r="10" fill="#ddd"/><text id="cnt" x="150" y="212" fill="#8b9099" font-size="13" text-anchor="middle"></text></svg>';
-  o+=`<div id="tnote">–</div><div id="tmsg">${tx('pluck')}</div><div id="tstr"></div>`;
+  let o='<svg viewBox="0 30 300 214" width="100%" style="background:linear-gradient(#202327,#0b0c0e);border:3px solid #555b63;border-radius:18px">';
+  for(let i=0;i<21;i++){const c=(i-10)*5,a=(i-10)*5*Math.PI/180,x=150+168*Math.sin(a),y=234-168*Math.cos(a),mid=i===10;
+    o+=`<rect id="led${i}" x="${x-4}" y="${y-(mid?14:10)}" width="8" height="${mid?28:20}" rx="4" fill="${OFF}" transform="rotate(${(i-10)*5} ${x} ${y})"/>`;
+    if(c===0||Math.abs(c)===50)o+=`<text x="${x}" y="${y+34}" fill="#c9ced6" font-size="12" font-weight="700" text-anchor="middle">${c>0?'+':''}${c}</text>`}
+  o+=`<path id="arL" d="M62 160l30 14-30 14z" fill="${OFF}"/><path id="arR" d="M238 160l-30 14 30 14z" fill="${OFF}"/>`;
+  o+='<rect x="112" y="120" width="76" height="104" rx="8" fill="#050506"/>';
+  for(const k in SEG)o+=`<path id="sg${k}" d="${SEG[k]}" fill="#1c1012"/>`;
+  o+=`<text id="shp" x="200" y="145" fill="${OFF}" font-size="24" font-weight="700" text-anchor="middle">♯</text><text id="cnt" x="150" y="238" fill="#8b9099" font-size="11" text-anchor="middle">A = 440 Hz</text></svg>`;
+  o+=`<div id="tmsg">${tx('pluck')}</div><div id="tstr"></div>`;
   $('neck').innerHTML=o;
   const bar=$('tstr');if(!bar||!bar.append)return;
   [-1,...TUN[inst].keys()].forEach(i=>{const b=document.createElement('button');b.textContent=i<0?'Auto':N[TUN[inst][i]%12];if(i===lock)b.className='on';b.onclick=()=>{lock=i;hist=[];drawTuner()};bar.append(b)});
@@ -147,14 +151,17 @@ function updateTuner(f){
   if(hist.length&&hist[0].s!==r.s)hist=[];
   hist.push(r);if(hist.length>5)hist.shift();
   const c=hist.map(h=>h.cents).sort((a,b)=>a-b)[hist.length>>1];
-  const good=Math.abs(c)<=5,col=good?'#22c55e':'#e5362b';
-  $('ndl').style.transform=`rotate(${Math.max(-50,Math.min(50,c))*1.2}deg)`;
-  $('ndl').setAttribute('stroke',col);
-  $('tnote').textContent=N[TUN[inst][r.s]%12];$('tnote').style.color=col;
+  const good=Math.abs(c)<=5,col=good?GRN:RED,at=good?10:Math.max(0,Math.min(20,10+Math.round(c/5)));
+  for(let i=0;i<21;i++){const el=$('led'+i),on=i===at;el.setAttribute('fill',on?col:OFF);el.style.filter=on?`drop-shadow(0 0 5px ${col})`:''}
+  const name=N[TUN[inst][r.s]%12];
+  for(const k in SEG)$('sg'+k).setAttribute('fill',LETTER[name[0]].includes(k)?col:'#1c1012');
+  $('shp').setAttribute('fill',name[1]?col:OFF);
+  $('arL').setAttribute('fill',good?GRN:c<0?RED:OFF);$('arR').setAttribute('fill',good?GRN:c>0?RED:OFF);
   $('tmsg').textContent=tx(good?'ok':c<0?'low':'high');$('tmsg').style.color=col;
   $('cnt').textContent=(c>0?'+':'')+Math.round(c)+' cent · '+f.toFixed(1)+' Hz';
 }
 function draw(){
+  $('neck').style.maxWidth=mode==='tune'?'380px':'';
   if(mode==='tune'){drawTuner();return}
   const t=TUN[inst],F=FR,g=geo(),{W,H,cx,half,Y,Yf,rad}=g;
   const X=(s,f)=>g.X(s,Y(f));
@@ -300,7 +307,7 @@ function tick(){
   an.getFloatTimeDomainData(wave);buf.set(wave.subarray(wave.length-4096));
   const rms=Math.sqrt(buf.reduce((a,v)=>a+v*v,0)/buf.length);
   $('level').firstChild.style.width=Math.min(100,Math.sqrt(rms)*250)+'%';
-  $('stat').textContent=tx('version')+' 9 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
+  $('stat').textContent=tx('version')+' 10 · audio '+ctx.state+' · '+tx('signal')+' '+(rms*1000).toFixed(1)+(rms?'':tx('silent'));
   if(ctx.state!=='running')ctx.resume();
   if(mode==='chord'){
     if(rms>prevRms*1.8&&rms>gate()*1.6){acc.fill(0);frames=0}
@@ -416,7 +423,7 @@ function setMode(m){
 function save(){try{localStorage.setItem('hals',JSON.stringify({lang,mode,inst,pk,sens:$('sens').value}))}catch(e){}}
 function openMenu(){$('panel').hidden=false}
 $('menubtn').onclick=openMenu;
-$('show').onclick=()=>{$('panel').hidden=true;save();if((mode==='chord'||mode==='scale'||mode==='tune')&&!stream)toggle();draw()};
+$('show').onclick=()=>{$('panel').hidden=true;$('menubtn').textContent=mode==='tune'?tx('home'):'☰ Menu';save();if((mode==='chord'||mode==='scale'||mode==='tune')&&!stream)toggle();draw()};
 $('mic').onclick=toggle;
 function setLang(l){
   lang=TX[l]?l:'nl';document.documentElement.lang=lang;
@@ -424,11 +431,11 @@ function setLang(l){
   document.querySelectorAll('#modes button').forEach(b=>b.textContent=tx(b.dataset.m));
   [...$('inst').options||[]].forEach(o=>o.text=tx(o.value));
   [...$('sens').options||[]].forEach((o,i)=>o.text=tx(['sn','sh','sv'][i]));
-  $('mic').textContent=tx(stream?'micOff':'micOn');$('show').textContent=tx('show');$('stat').textContent=tx('version')+' 9';
+  $('mic').textContent=tx(stream?'micOff':'micOn');$('show').textContent=tx('show');$('stat').textContent=tx('version')+' 10';
   setMode(mode);
 }
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);save()});
-document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);if(mode==='tune')$('show').onclick()});
 $('inst').onchange=e=>{inst=e.target.value;tapped=[];mode==='pick'?pickUI():mode==='an'?analyse():draw()};
 (()=>{let v={};try{v=JSON.parse(localStorage.getItem('hals'))||{}}catch(e){}
   if(v.inst)$('inst').value=inst=v.inst;

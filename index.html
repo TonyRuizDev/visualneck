@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VisualNeck</title>
+<meta name="apple-mobile-web-app-title" content="VisualNeck">
+<style>
+:root{--bg:#111214;--card:#1b1d21;--txt:#eee;--dim:#8b9099;--acc:#ffb020;--root:#ff5a4e;--line:#33363d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:15px -apple-system,system-ui,sans-serif;touch-action:manipulation;padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(10px + env(safe-area-inset-left))}
+button,select{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:36px}
+button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px;align-items:center}
+#bar{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+#big{font-size:20px;font-weight:700}
+#panel{position:fixed;inset:0;background:var(--bg);overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 0;z-index:2}
+#panel[hidden]{display:none}
+#panel>*{margin-bottom:8px}
+#sub{color:var(--dim);font-size:13px}
+#stat{color:var(--dim);font-size:11px}
+#show{position:sticky;bottom:0;width:100%;min-height:52px;background:var(--acc);color:#111;border-color:var(--acc);font-weight:700;margin:0}
+#neck{background:var(--card);border-radius:12px;max-width:250px;margin:0 auto;padding:2px 0}
+#menu{width:100%}
+#menu h3{font-size:12px;color:var(--dim);margin:6px 0 4px}
+.grid{display:grid;gap:5px}.six{grid-template-columns:repeat(6,1fr)}.four{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:repeat(2,1fr)}
+.grid button{padding:6px 2px;font-size:13px}
+#menubtn{font-weight:600}
+#neck svg{display:block}
+#level{height:3px;background:var(--line);border-radius:2px;margin-bottom:4px}
+#level i{display:block;height:100%;width:0;background:var(--acc);border-radius:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"><button id="menubtn">☰ Menu</button><div id="big">–</div></div>
+<div id="level"><i></i></div>
+<div id="neck"></div>
+<div id="panel">
+  <div id="modes" class="grid two">
+    <button data-m="pick" class="on">Scales en akkoorden</button><button data-m="chord">Akkoord herkennen</button><button data-m="scale">Scale herkennen</button><button data-m="an">Greep analyseren</button>
+  </div>
+  <div class="row"><select id="inst"><option value="g">Gitaar</option><option value="b">Bas</option></select><button id="mic">🎙 Microfoon aan</button></div>
+  <div class="row"><select id="sens"><option value="0.0025">Gevoeligheid: normaal</option><option value="0.0008" selected>Gevoeligheid: hoog</option><option value="0.0003">Gevoeligheid: zeer hoog</option></select></div>
+  <div id="sub"></div>
+  <div class="row" id="opts"></div>
+  <div id="stat">versie 6</div>
+  <button id="show">Toon hals ▶</button>
+</div>
+<script>
+const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const CH={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'maj7':[0,4,7,11],'m7':[0,3,7,10],'sus2':[0,2,7],'sus4':[0,5,7],'dim':[0,3,6],'5':[0,7]};
+const SC={'majeur':[0,2,4,5,7,9,11],'mineur':[0,2,3,5,7,8,10],'mineur pentatonisch':[0,3,5,7,10],'majeur pentatonisch':[0,2,4,7,9],'blues':[0,3,5,6,7,10],'dorisch':[0,2,3,5,7,9,10],'mixolydisch':[0,2,4,5,7,9,10],'harmonisch mineur':[0,2,3,5,7,8,11]};
+const TUN={g:[40,45,50,55,59,64],b:[28,33,38,43]};
+const $=id=>document.getElementById(id);
+let mode='chord',inst='g',view={set:[],root:-1,now:-1,shape:null},tapped=[];
+
+/* ---------- hals ---------- */
+function voicing(root,q){ // [laag..hoog], -1 = niet aanslaan
+  const open={'C':[-1,3,2,0,1,0],'A':[-1,0,2,2,2,0],'G':[3,2,0,0,0,3],'E':[0,2,2,1,0,0],'D':[-1,-1,0,2,3,2],'Am':[-1,0,2,2,1,0],'Em':[0,2,2,0,0,0],'Dm':[-1,-1,0,2,3,1],'A7':[-1,0,2,0,2,0],'E7':[0,2,0,1,0,0],'D7':[-1,-1,0,2,1,2],'G7':[3,2,0,0,0,1],'C7':[-1,3,2,3,1,0],'B7':[-1,2,1,2,0,2],'Cmaj7':[-1,3,2,0,0,0],'Fmaj7':[-1,-1,3,2,1,0],'Am7':[-1,0,2,0,1,0],'Em7':[0,2,0,0,0,0],'Dsus4':[-1,-1,0,2,3,3],'Dsus2':[-1,-1,0,2,3,0],'Asus4':[-1,0,2,2,3,0],'Asus2':[-1,0,2,2,0,0],'Esus4':[0,2,2,2,0,0]};
+  if(open[N[root]+q])return open[N[root]+q];
+  const E={'':[0,2,2,1,0,0],'m':[0,2,2,0,0,0],'7':[0,2,0,1,0,0],'maj7':[0,-1,1,1,0,-1],'m7':[0,2,0,0,0,0],'sus4':[0,2,2,2,0,0],'5':[0,2,2,-1,-1,-1]};
+  const A={'':[-1,0,2,2,2,0],'m':[-1,0,2,2,1,0],'7':[-1,0,2,0,2,0],'maj7':[-1,0,2,1,2,0],'m7':[-1,0,2,0,1,0],'sus2':[-1,0,2,2,0,0],'sus4':[-1,0,2,2,3,0],'5':[-1,0,2,2,-1,-1],'dim':[-1,0,1,2,1,-1]};
+  const fe=(root-4+12)%12,fa=(root-9+12)%12;
+  const t=(E[q]&&(!A[q]||fe<=fa))?[E[q],fe]:[A[q],fa];
+  return t[0].map(f=>f<0?-1:f+t[1]);
+}
+function geo(){ // hals past zich aan de vrije schermhoogte aan
+  const n=TUN[inst].length,W=Math.min($('neck').clientWidth||250,250);
+  const top=$('neck').getBoundingClientRect?$('neck').getBoundingClientRect().top+(window.scrollY||0):200;
+  const fh=Math.max(19,Math.min(40,Math.floor(((window.innerHeight||700)-top-40)/17)));
+  const x0=28,sw=(W-x0-14)/(n-1),y0=26,rad=Math.min(12,fh*.48);
+  return {n,W,fh,x0,sw,y0,rad,H:y0+17*fh+6};
+}
+function draw(){
+  const t=TUN[inst],F=17,{n,W,fh,x0,sw,y0,rad,H}=geo();
+  const X=s=>x0+s*sw, Y=f=>f?y0+(f-.5)*fh:12;
+  let o=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="margin:0 auto">`;
+  [3,5,7,9,12,15,17].forEach(f=>o+=`<text x="9" y="${Y(f)+4}" fill="${f==12?'#eee':'#8b9099'}" font-size="11" text-anchor="middle">${f}</text>`);
+  for(let f=0;f<=F;f++)o+=`<line y1="${y0+f*fh}" y2="${y0+f*fh}" x1="${X(0)}" x2="${X(n-1)}" stroke="${f?'#4a4e57':'#eee'}" stroke-width="${f?2:5}"/>`;
+  t.forEach((m,s)=>o+=`<line x1="${X(s)}" x2="${X(s)}" y1="${y0}" y2="${H-6}" stroke="#777" stroke-width="${1+(n-s)*.35}"/>`);
+  t.forEach((m,s)=>{for(let f=0;f<=F;f++){
+    const pc=(m+f)%12,inSet=view.set.includes(pc),now=view.now===m+f;
+    const sf=view.shape&&view.shape[s];
+    if(mode==='an'){
+      const sel=tapped[s]===f;
+      if(sel||now)o+=`<circle cx="${X(s)}" cy="${Y(f)}" r="${rad}" fill="${sel?'#ffb020':'none'}" stroke="#fff" stroke-width="${now?3:0}"/>`;
+      if(sel||!f)o+=`<text x="${X(s)}" y="${Y(f)+4}" font-size="11" font-weight="700" fill="${sel?'#111':'#8b9099'}" text-anchor="middle">${N[pc]}</text>`;
+      continue;
+    }
+    if(!f&&!inSet&&!now){o+=`<text x="${X(s)}" y="${Y(f)+4}" fill="#8b9099" font-size="12" text-anchor="middle">${sf===-1?'✕':N[pc]}</text>`;continue}
+    if(!inSet&&!now)continue;
+    const main=view.shape?sf===f:view.box?view.box.has(s+':'+f):view.target?view.target.includes(pc):true;
+    o+=`<g opacity="${main||now?1:.25}"><circle cx="${X(s)}" cy="${Y(f)}" r="${now?rad+2:rad}" fill="${pc===view.root?'#ff5a4e':'#ffb020'}" ${now?'stroke="#fff" stroke-width="3"':''}/><text x="${X(s)}" y="${Y(f)+4}" font-size="11" font-weight="700" fill="#111" text-anchor="middle">${N[pc]}</text></g>`;
+  }});
+  $('neck').innerHTML=o+'</svg>';
+}
+const PENT=['mineur pentatonisch','majeur pentatonisch','blues'];
+function box(r,name,p){ // positie p (0..4) als set "snaar:fret"
+  const t=TUN[inst],set=SC[name].map(i=>(i+r)%12),out=new Set();
+  const base=name==='blues'?SC['mineur pentatonisch']:SC[name];
+  let start=((r+base[p%base.length])-t[0]%12+24)%12;
+  if(PENT.includes(name)){
+    const pent=base.map(i=>(i+r)%12);
+    for(let tries=0;tries<2;tries++,start+=12){
+      out.clear();let m=t[0]+start,ok=true;
+      t.forEach((open,s)=>{for(let k=0;k<2;k++){while(!pent.includes(m%12))m++;if(m<open)ok=false;out.add(s+':'+(m-open));m++}});
+      if(ok)break;
+    }
+    if(name==='blues')[...out].forEach(key=>{const [s,f]=key.split(':').map(Number);for(const g of [f-1,f+1])if(g>=0&&(t[s]+g)%12===(r+6)%12)out.add(s+':'+g)});
+  }else t.forEach((open,s)=>{for(let f=start;f<=start+4;f++)if(set.includes((open+f)%12))out.add(s+':'+f)});
+  return out;
+}
+const CAGED={'':{C:[0,[-1,3,2,0,1,0]],A:[9,[-1,0,2,2,2,0]],G:[7,[3,2,0,0,0,3]],E:[4,[0,2,2,1,0,0]],D:[2,[-1,-1,0,2,3,2]]},
+ 'm':{C:[0,[-1,3,1,0,1,-1]],A:[9,[-1,0,2,2,1,0]],G:[7,[3,1,0,0,3,3]],E:[4,[0,2,2,0,0,0]],D:[2,[-1,-1,0,2,3,1]]}};
+function caged(r,q,k){const [pc,fr]=CAGED[q][k],off=(r-pc+12)%12;return fr.map(f=>f<0?-1:f+off)}
+const AN={'':[0,4,7],'m':[0,3,7],'5':[0,7],'sus2':[0,2,7],'sus4':[0,5,7],'dim':[0,3,6],'aug':[0,4,8],'7':[0,4,7,10],'maj7':[0,4,7,11],'m7':[0,3,7,10],'6':[0,4,7,9],'m6':[0,3,7,9],'add9':[0,2,4,7],'m7b5':[0,3,6,10],'dim7':[0,3,6,9],'9':[0,2,4,7,10],'7sus4':[0,5,7,10]};
+function nameNotes(midis){
+  if(!midis.length)return null;
+  const low=Math.min(...midis)%12,pcs=[...new Set(midis.map(m=>m%12))];
+  const hits=[];
+  for(const r of [low,...pcs.filter(p=>p!==low)])for(const q in AN){
+    const set=AN[q].map(i=>(i+r)%12);
+    if(set.length===pcs.length&&set.every(p=>pcs.includes(p)))hits.push(N[r]+q+(r===low?'':'/'+N[low]));
+  }
+  return {hits,pcs};
+}
+function analyse(){
+  const res=nameNotes(tapped.map((f,s)=>f===undefined?null:TUN[inst][s]+f).filter(x=>x!==null));
+  $('big').textContent=res?res.hits[0]||'?':'–';
+  $('sub').textContent=res?'Noten: '+res.pcs.map(p=>N[p]).join(' · ')+(res.hits.length>1?'. Ook: '+res.hits.slice(1).join(', '):''):'Tik op de hals, één noot per snaar.';
+  const o=$('opts');o.innerHTML='';
+  const w=document.createElement('button');w.textContent='↺ Wis';w.onclick=()=>{tapped=[];analyse()};o.append(w);
+  view={set:[],root:-1,now:-1,shape:null};draw();
+}
+if(window.addEventListener)window.addEventListener('resize',()=>draw());
+$('neck').addEventListener('click',e=>{
+  if(mode!=='an')return;
+  const r=$('neck').firstChild.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=geo();
+  const s=Math.round((x-g.x0)/g.sw),f=y<g.y0?0:Math.ceil((y-g.y0)/g.fh);
+  if(s<0||s>=TUN[inst].length||f>17)return;
+  tapped[s]=tapped[s]===f?undefined:f;analyse();
+});
+function showChord(r,q){
+  view={set:CH[q].map(i=>(i+r)%12),root:r,now:-1,shape:inst==='g'?voicing(r,q):null};
+  $('big').textContent=N[r]+q;
+  $('sub').textContent='Noten: '+view.set.map(p=>N[p]).join(' · ')+(inst==='g'?'. Fel = greep, vaag = andere posities.':'');
+  draw();
+}
+function showScale(r,n,now=-1){
+  view={set:SC[n].map(i=>(i+r)%12),root:r,now,shape:null};draw();
+}
+
+/* ---------- analyse ---------- */
+function chroma(db,sr,size){
+  const c=new Array(12).fill(0);let low=null;
+  const hz=sr/size, top=Math.ceil(1400/hz), bot=Math.max(2,Math.floor(38/hz));
+  let max=-200;for(let i=bot;i<top;i++)max=Math.max(max,db[i]);
+  for(let i=bot;i<top;i++){
+    if(db[i]<max-36||db[i]<=db[i-1]||db[i]<db[i+1])continue;
+    const d=.5*(db[i-1]-db[i+1])/(db[i-1]-2*db[i]+db[i+1]);
+    const f=(i+d)*hz, m=69+12*Math.log2(f/440), pc=((Math.round(m)%12)+12)%12;
+    const a=Math.pow(10,(db[i]-max)/40)*(f>600?.5:1);
+    c[pc]+=a; if(low===null&&a>.25)low=pc;
+  }
+  return {c,low};
+}
+function matchChord(c,low){
+  const len=Math.hypot(...c);if(!len)return null;
+  let best=null;
+  for(let r=0;r<12;r++)for(const q in CH){
+    let dot=0;for(const i of CH[q])dot+=c[(r+i)%12]*(i===0?1.15:1);
+    let s=dot/(len*Math.sqrt(CH[q].length));
+    if(r===low)s+=.07;
+    if(q!==''&&q!=='m')s-=.03;
+    if(!best||s>best.s)best={r,q,s};
+  }
+  return best;
+}
+function single(c,f){ // is het maar één noot? geef dan de midi-waarde
+  if(!f)return null;
+  const m=Math.round(69+12*Math.log2(f/440)),p=m%12,v=c[p];
+  const rest=c.reduce((a,x,i)=>[0,4,7].includes((i-p+12)%12)?a:a+x,0);
+  return v&&rest<.35*v&&c[(p+4)%12]<.3*v&&c[(p+7)%12]<.6*v?m:null;
+}
+function showNote(m){
+  view={set:[m%12],root:m%12,now:m,shape:null};
+  $('big').textContent=N[m%12];$('sub').textContent='Losse noot. Alle plekken op de hals.';draw();
+}
+function pitch(buf,sr){ // YIN
+  const W=buf.length>>1,maxT=Math.min(W,Math.floor(sr/38)),minT=Math.floor(sr/1200);
+  const d=new Float32Array(maxT);let sum=0;
+  for(let t=1;t<maxT;t++){let v=0;for(let i=0;i<W;i++){const x=buf[i]-buf[i+t];v+=x*x}sum+=v;d[t]=v*t/sum}
+  for(let t=minT;t<maxT-1;t++)if(d[t]<.12){
+    while(t+1<maxT-1&&d[t+1]<d[t])t++;
+    const a=d[t-1],b=d[t],c=d[t+1];return sr/(t+.5*(a-c)/(a-2*b+c||1));
+  }
+  return null;
+}
+function guessScales(count){
+  const heard=count.map((v,i)=>v?i:-1).filter(i=>i>=0),total=count.reduce((a,b)=>a+b,0),res=[];
+  for(let r=0;r<12;r++)for(const n in SC){
+    const set=SC[n].map(i=>(i+r)%12);
+    const hit=heard.reduce((a,p)=>a+(set.includes(p)?count[p]:0),0)/total;
+    const cover=set.filter(p=>count[p]).length/set.length;
+    const order=Object.keys(SC).indexOf(n);
+    res.push({r,n,s:hit*3+cover+(count[r]/total)*1.2+(r===first?.3:0)-order*.01});
+  }
+  return res.sort((a,b)=>b.s-a.s).slice(0,3);
+}
+
+/* ---------- audio ---------- */
+let ctx,an,stream,timer,count=new Array(12).fill(0),first=-1,last=-1,same=0,prevRms=0,acc=new Array(12).fill(0),frames=0,chosen=null;
+const gate=()=>+$('sens').value||.0008;
+function tick(){
+  const buf=new Float32Array(4096),wave=new Float32Array(an.fftSize);
+  an.getFloatTimeDomainData(wave);buf.set(wave.subarray(wave.length-4096));
+  const rms=Math.sqrt(buf.reduce((a,v)=>a+v*v,0)/buf.length);
+  $('level').firstChild.style.width=Math.min(100,Math.sqrt(rms)*250)+'%';
+  $('stat').textContent='versie 6 · audio '+ctx.state+' · signaal '+(rms*1000).toFixed(1)+(rms?'':' (geen geluid)');
+  if(ctx.state!=='running')ctx.resume();
+  if(mode==='chord'){
+    if(rms>prevRms*1.8&&rms>gate()*1.6){acc.fill(0);frames=0}
+    prevRms=rms;
+    if(rms<gate())return;
+    if(++frames<4)return;            // wacht tot de nieuwe aanslag het venster vult
+    const db=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(db);
+    const {c,low}=chroma(db,ctx.sampleRate,an.fftSize);
+    c.forEach((v,i)=>acc[i]=acc[i]*.6+v);
+    const one=single(acc,pitch(buf,ctx.sampleRate));
+    if(one!==null){showNote(one);return}
+    const m=matchChord(acc,low);
+    if(m&&m.s>.6)showChord(m.r,m.q);
+  }else if(mode==='scale'){
+    if(rms<gate()){same=0;last=-1;return}
+    const f=pitch(buf,ctx.sampleRate);if(!f)return;
+    const midi=Math.round(69+12*Math.log2(f/440));
+    if(midi===last)same++;else{last=midi;same=1}
+    if(same!==3)return;
+    const pc=midi%12;if(first<0)first=pc;count[pc]++;
+    scaleUI(midi);
+  }else{
+    const f=rms>gate()&&pitch(buf,ctx.sampleRate);
+    const midi=f?Math.round(69+12*Math.log2(f/440)):-1;
+    if(midi!==view.now){view.now=midi;draw()}
+  }
+}
+function scaleUI(midi){
+  const g=guessScales(count),sel=chosen||g[0];
+  $('big').textContent=N[midi%12];
+  $('sub').textContent='Gehoord: '+count.map((v,i)=>v?N[i]:null).filter(Boolean).join(' ')+' → '+N[sel.r]+' '+sel.n;
+  showScale(sel.r,sel.n,midi);
+  const o=$('opts');o.innerHTML='';
+  g.forEach(x=>{const b=document.createElement('button');b.textContent=N[x.r]+' '+x.n;if(x.r===sel.r&&x.n===sel.n)b.className='on';b.onclick=()=>{chosen=x;scaleUI(midi)};o.append(b)});
+  const w=document.createElement('button');w.textContent='↺ Wis';w.onclick=()=>setMode('scale');o.append(w);
+  draw();
+}
+async function toggle(){
+  if(stream){stop();return}
+  try{
+    ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+    ctx.resume();
+    an=ctx.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;
+    ctx.createMediaStreamSource(stream).connect(an);
+    const mute=ctx.createGain();mute.gain.value=0;an.connect(mute);mute.connect(ctx.destination);
+    timer=setInterval(tick,70);
+    $('mic').textContent='■ Microfoon uit';$('mic').className='on';
+    try{await navigator.wakeLock.request('screen')}catch(e){}
+  }catch(e){
+    stop();
+    $('sub').textContent=(openMenu(),'')+'Microfoon niet beschikbaar. Net toegestaan? Tik nog eens op Toon hals. Open de link in Safari (niet in de Claude-app) en sta de microfoon toe. "Zelf kiezen" werkt wel.';
+  }
+}
+function stop(){
+  clearInterval(timer);stream&&stream.getTracks().forEach(t=>t.stop());stream=null;ctx&&ctx.close();ctx=null;
+  $('mic').textContent='🎙 Microfoon aan';$('mic').className='';$('level').firstChild.style.width=0;
+}
+
+/* ---------- bediening ---------- */
+let pk={r:9,k:'s:mineur pentatonisch',p:'',t:''};
+function pickUI(){buildPick();draw()}
+function buildPick(){
+  const o=$('opts');o.innerHTML='';
+  const sel=()=>document.createElement('select');
+  const [type,n]=pk.k.split(':');
+  const btn=(par,text,on,fn)=>{const b=document.createElement('button');b.textContent=text;if(on)b.className='on';b.onclick=fn;par.append(b)};
+  {
+    const box_=document.createElement('div');box_.id='menu';
+    const part=(title,cls)=>{const h=document.createElement('h3');h.textContent=title;const g=document.createElement('div');g.className='grid '+cls;box_.append(h,g);return g};
+    const roots=part('Grondtoon','six');
+    N.forEach((x,i)=>btn(roots,x,i===pk.r,()=>{pk.r=i;pk.t='';pickUI()}));
+    const scales=part('Scales','two');
+    Object.keys(SC).forEach(x=>btn(scales,x,pk.k==='s:'+x,()=>{pk.k='s:'+x;pk.p=pk.t='';pickUI()}));
+    const chords=part('Akkoorden','four');
+    Object.keys(CH).forEach(q=>btn(chords,q||'maj',pk.k==='c:'+q,()=>{pk.k='c:'+q;pk.p=pk.t='';pickUI()}));
+    o.append(box_);
+  }
+  if(type==='c'){
+    showChord(pk.r,n);
+    if(inst==='g'&&CAGED[n]){
+      const c=sel();c.add(new Option('standaardgreep',''));'CAGED'.split('').forEach(x=>c.add(new Option(x+'-vorm',x)));
+      c.value=pk.p;c.onchange=()=>{pk.p=c.value;pickUI()};o.append(c);
+      if(pk.p){view.shape=caged(pk.r,n,pk.p);draw()}
+    }
+    return;
+  }
+  showScale(pk.r,n);
+  $('big').textContent=N[pk.r]+' '+n;$('sub').textContent=n+': '+view.set.map(p=>N[p]).join(' · ');
+  const p=sel();p.add(new Option('hele hals',''));
+  const np=PENT.includes(n)?5:SC[n].length;
+  for(let i=0;i<np;i++)p.add(new Option('positie '+(i+1),i));
+  p.value=pk.p;p.onchange=()=>{pk.p=p.value;pickUI()};
+  const t=sel();t.add(new Option('doelnoten: uit',''));
+  for(const root of view.set)for(const q of ['','m','7','maj7','m7','dim']){
+    if(CH[q].every(i=>view.set.includes((root+i)%12)))t.add(new Option('doel: '+N[root]+q,root+':'+q));
+  }
+  t.value=pk.t;t.onchange=()=>{pk.t=t.value;pk.p='';pickUI()};
+  o.append(p,t);
+  if(pk.p!==''){view.box=box(pk.r,n,+pk.p);draw();}
+  else if(pk.t){const [root,q]=pk.t.split(':');view.target=CH[q].map(i=>(i+ +root)%12);draw()}
+}
+function setMode(m){
+  mode=m;count.fill(0);acc.fill(0);first=-1;last=-1;chosen=null;
+  document.querySelectorAll('#modes button').forEach(b=>b.className=b.dataset.m===m?'on':'');
+  $('opts').innerHTML='';view={set:[],root:-1,now:-1,shape:null};$('big').textContent='–';
+  $('sub').textContent=m==='chord'?'Sla een akkoord aan en laat het even klinken.':'Speel de noten één voor één. Begin bij de grondtoon.';
+  tapped=[];m==='pick'?pickUI():m==='an'?analyse():draw();
+}
+function save(){try{localStorage.setItem('hals',JSON.stringify({mode,inst,pk,sens:$('sens').value}))}catch(e){}}
+function openMenu(){$('panel').hidden=false}
+$('menubtn').onclick=openMenu;
+$('show').onclick=()=>{$('panel').hidden=true;save();if((mode==='chord'||mode==='scale')&&!stream)toggle();draw()};
+$('mic').onclick=toggle;
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('inst').onchange=e=>{inst=e.target.value;tapped=[];mode==='pick'?pickUI():mode==='an'?analyse():draw()};
+(()=>{let v={};try{v=JSON.parse(localStorage.getItem('hals'))||{}}catch(e){}
+  if(v.inst)$('inst').value=inst=v.inst;
+  if(v.pk)pk=v.pk;
+  if(v.sens)$('sens').value=v.sens;
+  setMode(v.mode||'pick');
+})();
+</script>
+</body>
+</html>

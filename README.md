@@ -1,1 +1,16 @@
-# visualneck
+# VisualNeck
+
+Zie noten, akkoorden en toonladders op de hals van je gitaar of bas. Eén HTML-bestand, werkt in de browser (ook Safari op iPhone). Geluid wordt alleen op het apparaat zelf verwerkt.
+
+## Functies
+- Akkoord- en toonladderherkenning via de microfoon
+- Toonladders en akkoorden in elke toonsoort, pentatonische posities, CAGED-vormen, doelnoten
+- Greep-analyzer: tik een greep aan en zie de naam
+- Verticale hals, fret 0 t/m 17
+- Instelbare microfoongevoeligheid
+
+## Gebruik
+Zet `index.html` op een HTTPS-adres (bijvoorbeeld GitHub Pages: Settings → Pages → Deploy from a branch → `main`, map `/`). Zonder HTTPS geeft de browser geen toegang tot de microfoon.
+
+## Beperkingen
+Herkenning is niet foutloos, vooral bij septiemakkoorden. Aan het geluid is niet te horen op welke snaar een noot is gespeeld.
